@@ -4,7 +4,7 @@
 <title>Prince of Persia · BitShelf</title>
 <link rel="stylesheet" href="../../player/arcade.css">
 <main>
-<nav id="other" hidden data-more="sound full"><button data-key="32">Space</button><button data-key="13">Enter</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<nav id="other" hidden><button data-key="32">Space</button><button data-key="13">Enter</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
 <div id="console">
  <div id="frame"><canvas tabindex="0" aria-label="Prince of Persia DOS game"></canvas><img src="poster.png" alt="Prince of Persia"></div>
  <div id="panel" hidden>
@@ -13,7 +13,9 @@
  </div>
 </div>
 <div id="launch"><h1>Prince of Persia</h1><button id="boot">Play game</button><p>Space to start · Hold Shift to grab a ledge</p></div>
-<section id="more" hidden><p>Space to start · Hold Shift to grab a ledge</p><p>Use arrows to run and Down to crouch. Hold Shift to take careful steps, grab ledges, pick up items or strike. Up blocks in sword fights.</p><div id="keyboard"></div></section>
+<section id="more" hidden><p>Space to start · Hold Shift to grab a ledge</p><p>Use arrows to run and Down to crouch. Hold Shift to take careful steps, grab ledges, pick up items or strike. Up blocks in sword fights.</p><p>Save from level 3 with Ctrl+G. Use Ctrl+L during the title sequence to resume at the start of the saved level.</p>
+<div class="row"><button id="saveLevel">Save level</button><button id="loadLevel">Load level</button></div>
+<div id="keyboard"></div></section>
 </main>
 <script src="../../player/js-dos.js"></script>
 <script src="../../player/wdosbox.js"></script>
@@ -25,13 +27,26 @@ play({
   "cycles": 6000,
   "archive": "game.zip",
   "joystick": "none",
-  "files": [],
   "blocked": [
     "Up"
   ],
   "title": "Prince of Persia",
-  "id": "prince"
+  "id": "prince",
+  "saveSize": 8,
+  "saves": ["PRINCE.SAV"]
 })
+function princeShortcut(key){
+ if(!window.ci)return
+ $('#close').click()
+ ci.simulateKeyEvent(17,true)
+ ci.simulateKeyEvent(key,true)
+ setTimeout(()=>{
+  ci.simulateKeyEvent(key,false)
+  ci.simulateKeyEvent(17,false)
+ },120)
+}
+$('#saveLevel').onclick=()=>princeShortcut(71)
+$('#loadLevel').onclick=()=>princeShortcut(76)
 </script>
 
 </html>

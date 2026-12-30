@@ -4,7 +4,7 @@
 <title>Tyrian · BitShelf</title>
 <link rel="stylesheet" href="../../player/arcade.css">
 <main>
-<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="32">Space</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<nav id="other" hidden><button data-key="13">Enter</button><button data-key="32">Space</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
 <div id="console">
  <div id="frame"><canvas tabindex="0" aria-label="Tyrian DOS game"></canvas><img src="poster.png" alt="Tyrian"></div>
  <div id="panel" hidden>
@@ -13,7 +13,7 @@
  </div>
 </div>
 <div id="launch"><h1>Tyrian</h1><button id="boot">Play game</button><p>Enter selects · Hold Space to fire · Enter changes weapon mode</p></div>
-<section id="more" hidden><p>Enter selects · Hold Space to fire · Enter changes weapon mode</p><p>Steer with the arrows. Ctrl and Alt fire the left and right sidekicks once equipped. Esc skips the intro or opens the menu.</p><div id="keyboard"></div></section>
+<section id="more" hidden><p>Enter selects · Hold Space to fire · Enter changes weapon mode</p><p>Steer with the arrows. Ctrl and Alt fire the left and right sidekicks once equipped. Esc skips the intro or opens the menu. In Full Game, choose Options → Save between levels. Use Load Game on the title screen to resume.</p><div id="keyboard"></div></section>
 </main>
 <script src="../../player/js-dos.js"></script>
 <script src="../../player/wdosbox.js"></script>
@@ -26,7 +26,7 @@ play({
   "diagonal": true,
   "archive": "game.zip",
   "joystick": "none",
-  "files": [],
+  "saveSize": 2502,
   "saves": [
     "TYRIAN.SAV"
   ],

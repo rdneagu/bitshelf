@@ -10,11 +10,8 @@ const extras=$('#more')
 const button=(id,text,more='')=>`<button id="${id}"${more}>${text}</button>`
 const keyRow=(keys,style='')=>`<div class="row ${style}">${keys.map(([key,name])=>`<button data-key="${key}">${name}</button>`).join('')}</div>`
 const setting=(name,input)=>`<label>${name} <input ${input}></label>`
-// data-more on the button bar names the tools that go under More because the bar is full.
-const bar=$('nav'),moved=(bar.dataset.more??'').split(' ')
-const tools=inMore=>[['sound','Mute'],['full','Full screen']].filter(([id])=>moved.includes(id)===inMore).map(([id,text])=>button(id,text)).join('')
-bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
-extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div><div class="settings">`+
+$('nav').insertAdjacentHTML('beforeend',button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
+extras.insertAdjacentHTML('afterbegin',`<div class="row">${button('sound','Mute')}${button('full','Full screen')}${button('reset','Restart')}${button('close','Done')}</div><div class="settings">`+
  setting('Volume','id="volume" type="range" min="0" max="100"')+
  setting('Control size','id="size" type="range" min="60" max="150" step="5"')+
  '<div class="toggles">'+setting('Joystick','id="joystick" type="checkbox"')+setting('Pad follows finger','id="follow" type="checkbox"')+'</div>'+
@@ -44,10 +41,10 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // command   starts the game
 // cycles    emulator speed
 // joystick  DOSBox joysticktype, 'auto' unless set
-// archive   optional local ZIP with a top-level DOS folder, including directory entries
-// files     file names next to the game page
+// archive   local ZIP with a top-level DOS folder, including directory entries
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
+// saveSize  expected byte count when all slots have the same fixed size
 // saves     DOS files to keep in the browser between visits, adds Export save and Import save under More
 // stick     set to 'mouse' if the joystick should move the DOS mouse, at any angle and speed,
 //           instead of pressing one arrow key at a time like the D-pad
@@ -58,22 +55,25 @@ let game
 function play(options){
  game={joystick:'auto',saves:[],blocked:[],hold:()=>88,...options}
  for(const name of game.blocked)$('#pad [aria-label="'+name+'"]').hidden=true
- if(game.saves.length)addSaveButtons()
- // Names such as TECH'S need escaping in a URL.
- game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
- game.data.catch(fail)
+ if(game.saves.length){
+  addSaveButtons()
+  $('#import').disabled=$('#export').disabled=true
+ }
+ wasm.catch(fail)
 }
 async function run(){
- // The launcher clicks #boot as soon as the page loads, so the downloads may still be going.
- const files=await game.data
- restoreSaves(files)
+ await wasm
  Dos(cv,{cycles:game.cycles,joystick:game.joystick,onprogress:()=>{},onerror:console.error}).ready(async (fs,main)=>{
-  if(game.archive){
-   try{await fs.extract(game.archive)}catch(error){fail(error);return}
-  }
-  for(const [name,data] of Object.entries(files))fs.createFile('/'+game.folder+'/'+name,data)
-  if(game.saves.length)watchSaves(fs.fs)
-  main(['-c','cd '+game.folder,'-c',game.command]).then(c=>{window.ci=c;game.started?.()})
+  try{
+   await fs.extract(game.archive)
+   if(game.saves.length){
+    restoreSaves(fs.fs)
+    watchSaves(fs.fs)
+    $('#import').disabled=$('#export').disabled=false
+   }
+   window.ci=await main(['-c','cd '+game.folder,'-c',game.command])
+   game.started?.()
+  }catch(error){fail(error)}
  })
 }
 
@@ -82,16 +82,33 @@ const encode=data=>btoa(Array.from(data,x=>String.fromCharCode(x)).join(''))
 const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0))
 let saved={},replacing=false,keepSaves=()=>{}
 const saveKey=()=>'bitshelf-save-'+game.id
-function restoreSaves(files){
+const savePath=name=>'/'+game.folder+'/'+name
+const packagedSizes=new Map()
+function validData(name,text){
+ if(typeof text!=='string')throw new Error('Invalid save data')
+ const data=decode(text)
+ const size=packagedSizes.get(name)??game.saveSize
+ if(!data.length||(size!==undefined&&data.length!==size)){
+  throw new Error('Unexpected size for '+name)
+ }
+ return data
+}
+function restoreSaves(dos){
  let stored={}
  try{stored=JSON.parse(localStorage.getItem(saveKey()))||{}}catch{}
  for(const name of game.saves){
+  // Supaplex ships a fixed-size player list. Restore it over the extracted default.
+  const path=savePath(name)
+  if(dos.analyzePath(path).exists){
+   const data=dos.readFile(path)
+   packagedSizes.set(name,data.length)
+   saved[name]=encode(data)
+  }
+  if(!stored[name])continue
   try{
-   const data=decode(stored[name]??'')
-   // A file that comes with the game always keeps its size, so anything else is damaged.
-   if(data.length&&(!files[name]||files[name].length===data.length))files[name]=data
-  }catch{}
-  if(files[name])saved[name]=encode(files[name])
+   dos.writeFile(path,validData(name,stored[name]))
+   saved[name]=stored[name]
+  }catch(error){console.warn('Could not restore '+name,error)}
  }
 }
 function watchSaves(dos){
@@ -101,7 +118,9 @@ function watchSaves(dos){
   let changed=false
   for(const name of game.saves){
    let data
-   try{data=encode(dos.readFile('/'+game.folder+'/'+name))}catch{continue}
+   const path=savePath(name)
+   if(!dos.analyzePath(path).exists)continue
+   try{data=encode(dos.readFile(path))}catch{continue}
    // Wait until two reads match in case the game is halfway through writing.
    const settled=data===last[name]||(leaving&&data.length>=(saved[name]??'').length)
    last[name]=data
@@ -128,10 +147,12 @@ async function importSaves(file){
  try{
   if(file.size>1e6)throw new Error('File is too large')
   const save=JSON.parse(await file.text())
+  if(!save.files||typeof save.files!=='object'||Array.isArray(save.files))throw new Error('Missing files')
   if(save.type!=='bitshelf-save'||save.version!==1)throw new Error('Not a save file')
   if(save.game!==game.id)return alert('This save is for a different game.')
-  for(const name of game.saves)if(save.files[name]){
-   if(!decode(save.files[name]).length)throw new Error(name+' is empty')
+  for(const name of Object.keys(save.files)){
+   if(!game.saves.includes(name))throw new Error('Unknown save slot')
+   validData(name,save.files[name])
    files[name]=save.files[name]
   }
   if(!Object.keys(files).length)throw new Error('No saves in file')
