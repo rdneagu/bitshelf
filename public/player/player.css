@@ -1,3 +1,4 @@
+@import "shared.css";
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 main{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - var(--top) - var(--bottom));position:relative;width:100%;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--game:min(96vw,calc((100dvh - 150px)*1.6),860px);--bar:50px;--size:1;--pad:clamp(118px,34vw,182px)}
@@ -38,21 +39,10 @@ nav #settings{color:#ffe0a4}
 #actions button{border-radius:50%;font-size:clamp(11px,calc(var(--pad)*.087),17px);letter-spacing:-.4px;font-weight:800}
 #actions [data-key="32"]{bottom:4%;color:#271900;background:linear-gradient(#fff0a1,#ffaf3f);border:2px solid #fff5d9}
 #panel button.held{box-shadow:0 0 16px #ffefc5;transform:scale(.96);filter:brightness(1.6)}
-.row{display:flex;gap:4px;align-items:center;justify-content:center;margin:4px 0}
-.row button{padding:0 3px;flex:1;min-width:0;font-size:13px}
-.row #close{background:#e1bb73;color:#111}
-label{display:flex;align-items:center;justify-content:center;font-size:13px;gap:12px;margin:8px 0}
-input{accent-color:#ffc571;width:46%}
-#follow{width:22px;height:22px;margin:0}
-/* Buttons stay on top when the D-pad follows a finger. */
-#actions,#clearPad{z-index:1}
-#more p{font-size:12px;margin:4px auto}
 /* --size comes from the Control size slider. Controls grow inwards from the screen edges. */
 #panel>div{scale:var(--size)}
 #pad{transform-origin:0 100%}
 #actions{transform-origin:80% 100%}
-/* Let the controls show through while their size is being changed. */
-#more.sizing{opacity:.3}
 @media(orientation:landscape){
  main{--pad:clamp(116px,min(25vw,44dvh),210px)}
  main:not(.playing){display:flex;align-items:center;justify-content:center;--game:min(58vw,128dvh)}

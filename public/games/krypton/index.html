@@ -2,8 +2,8 @@
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Krypton Egg • DOS 3.3</title>
+<link rel="stylesheet" href="../../player/shared.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="../../player/stick.css">
 <main>
 <header><h1>Krypton Egg</h1><small>MS-DOS 3.3 &nbsp; / &nbsp; 60 LEVELS</small></header>
 <div id="console"><div id="frame"><canvas tabindex="0" aria-label="Krypton Egg DOS game"></canvas><img alt="Original Krypton Egg title screen" src="poster.gif"></div>
@@ -14,10 +14,13 @@
 <button data-key="32" class="gold" aria-label="Space, launch">Space</button>
 </div></div></div>
 <div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>At the menu, move the ball onto <strong>PLAY</strong> and tap.</p></div>
-<div id="other" hidden><div class="tools">
-<button data-key="13">Enter</button><button data-key="80">Pause</button>
-</div>
+<div id="other" hidden><nav class="tools">
+<button data-key="13">Enter</button><button data-key="80">Pause</button></nav>
 <p id="hint">Space to launch &nbsp; · &nbsp; Ctrl to shoot</p></div>
+<section id="more" hidden>
+<p>Use these keys when the menu asks for a code.</p>
+<div id="keyboard"></div>
+</section>
 </main>
 <script src="../../player/js-dos.js"></script>
 <script src="../../player/wdosbox.js"></script>

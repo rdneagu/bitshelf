@@ -8,25 +8,20 @@ $('#pad').innerHTML=ARROWS.map(([key,name])=>`<button data-key="${key}" aria-lab
 // Buttons and settings that every game has. A page only lists the keys its own game needs.
 const extras=$('#more')
 const button=(id,text,more='')=>`<button id="${id}"${more}>${text}</button>`
-const keyRow=keys=>`<div class="row">${keys.map(([key,name])=>`<button data-key="${key}">${name}</button>`).join('')}</div>`
-const setting=(id,name,input)=>`<label>${name} <input id="${id}" ${input}></label>`
-const TOOLS=[['sound','Mute'],['full','Full screen']]
-const settings=short=>
- setting('volume','Volume','type="range" min="0" max="100"')+
- setting('size',short?'Controls':'Control size','type="range" min="60" max="150" step="5" aria-label="Control size"')+
- setting('follow',short?'Follow':'Pad follows finger','type="checkbox" aria-label="Pad follows finger"')
-if(extras){
- // data-more on the button bar names the tools that go under More because the bar is full.
- const bar=$('#other'),moved=(bar.dataset.more??'').split(' ')
- const tools=inMore=>TOOLS.filter(([id])=>moved.includes(id)===inMore).map(([id,text])=>button(id,text)).join('')
- bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
- extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div>`+settings()+setting('fade','Control opacity','type="range" min="20" max="100" value="64"'))
- $('#keyboard').outerHTML=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
-  keyRow([[8,'Backspace'],[46,'Del'],[32,'Space'],[13,'Enter']])
-}else{
- // Krypton Egg has no More panel, so everything goes in its button row.
- $('.tools').insertAdjacentHTML('beforeend',TOOLS.map(([id,text])=>button(id,text)).join('')+button('reset','Restart')+settings(true))
-}
+const keyRow=(keys,style='')=>`<div class="row ${style}">${keys.map(([key,name])=>`<button data-key="${key}">${name}</button>`).join('')}</div>`
+const setting=(name,input)=>`<label>${name} <input ${input}></label>`
+// data-more on the button bar names the tools that go under More because the bar is full.
+const bar=$('nav'),moved=(bar.dataset.more??'').split(' ')
+const tools=inMore=>[['sound','Mute'],['full','Full screen']].filter(([id])=>moved.includes(id)===inMore).map(([id,text])=>button(id,text)).join('')
+bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
+extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div><div class="settings">`+
+ setting('Volume','id="volume" type="range" min="0" max="100"')+
+ setting('Control size','id="size" type="range" min="60" max="150" step="5"')+
+ setting('Pad follows finger','id="follow" type="checkbox"')+
+ setting('Control opacity','id="fade" type="range" min="20" max="100"')+'</div>')
+$('#keyboard').outerHTML=keyRow([[27,'Esc'],...Array.from({length:12},(_,i)=>[112+i,'F'+(i+1)])],'function')+
+ ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
+ keyRow([[8,'Backspace'],[46,'Del'],[32,'Space'],[13,'Enter']])
 
 async function load(url){
  const r=await fetch(url)
@@ -164,8 +159,8 @@ const size=$('#size')
 try{size.value=localStorage.getItem('bitshelf-control-size')??100}catch{size.value=100}
 const setSize=()=>$('main').style.setProperty('--size',size.value/100)
 setSize()
-size.oninput=()=>{setSize();extras?.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
-size.onpointerup=size.onpointercancel=size.onblur=()=>extras?.classList.remove('sizing')
+size.oninput=()=>{setSize();extras.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
+size.onpointerup=size.onpointercancel=size.onblur=()=>extras.classList.remove('sizing')
 
 // DOSBox handles keys on the whole page, which would block the arrow keys on a slider and Space on a checkbox.
 for(const input of document.querySelectorAll('main input'))input.onkeydown=input.onkeyup=e=>e.stopPropagation()
@@ -185,12 +180,11 @@ $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the curre
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
 document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
-if(extras){
- $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
- $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
- $('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
- $('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
-}
+$('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
+$('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
+$('#fade').value=getComputedStyle($('#panel')).getPropertyValue('--alpha')*100
+$('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
+$('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
 cv.oncontextmenu=e=>e.preventDefault()
 let frozen=false,waiting=null
 // wdosbox.js calls this each time the emulator wakes from a sleep, which is what makes Pause work.
@@ -250,6 +244,12 @@ function bind(el){
  el.onpointercancel=el.onlostpointercapture=e=>change(e.pointerId,undefined,true)
 }
 for(const b of document.querySelectorAll('[data-key]')){
+ if(extras.contains(b)){
+  // Keys under More wait for a full tap, so a drag that starts on one scrolls the panel instead.
+  b.onclick=()=>{change('tap',b);change('tap')}
+  b.oncontextmenu=e=>e.preventDefault()
+  continue
+ }
  if(!b.closest('#pad'))bind(b)
  b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}
 }

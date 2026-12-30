@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid #ffdf91}
 p{color:#c2cce4;font-size:14px;margin:12px 0 0;text-align:center}
 [hidden]{display:none!important}
 main:fullscreen{background:#070b17;display:grid;place-content:center;width:100%;padding:0}
-main{--size:1}
+main{--size:1;--more:#101629fa;--bar:50px;--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom));position:relative}
 main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:clamp(10px,4vw,42px);--game:min(96vw,860px,calc((100dvh - var(--pad)*var(--size) - 160px)*1.3333))}
 .playing header,.playing #frame,.tools{width:var(--game);margin-inline:auto}
 .playing header{padding-top:12px}
@@ -46,11 +46,7 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
 .tools button{font-size:clamp(11px,2.8vw,14px);padding:0 clamp(5px,1.5vw,14px);min-height:39px;white-space:nowrap}
 .tools [data-key="13"]{background:#284961;border-color:#5bb2ce}
 .tools{flex-wrap:wrap}
-.tools label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:13px}
-.tools input{accent-color:#ffb437;width:min(46%,260px)}
-.tools #follow{width:20px;height:20px;margin:0}
-#panel #actions{z-index:1}
-@media(orientation:landscape){.tools{flex-wrap:nowrap}.tools label{width:auto}.tools input{width:clamp(60px,13vw,120px)}}
+@media(orientation:landscape){.tools{flex-wrap:nowrap}}
 #hint{margin:7px 0 0;font-size:13px}
 @media(orientation:landscape){
  main.playing{--pad:clamp(116px,min(19vw,41dvh),210px);--edge:clamp(6px,1.7vw,32px);--game:min(calc(100vw - 2 * (var(--pad) + var(--edge)) - 16px),calc((100dvh - 160px)*1.3333),1000px)}
@@ -67,10 +63,7 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
 }
 @media(orientation:portrait) and (max-height:660px){.playing header,#hint{display:none}main.playing{--game:min(95vw,calc((100dvh - var(--pad)*var(--size) - 90px)*1.3333))}}
 /* --size comes from the Control size slider. Controls grow inwards from the screen edges. */
-#panel>div{scale:var(--size)}
+#panel{--alpha:1}
+#panel>div{scale:var(--size);opacity:var(--alpha)}
 #pad{transform-origin:0 100%}
 #actions{transform-origin:100% 100%}
-@media(orientation:landscape) and (max-width:900px){
- .tools label{flex-direction:column;gap:2px;font-size:11px}
- .tools input{width:68px;margin:0}
-}
