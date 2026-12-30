@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Volfied • MS-DOS</title>
+<link rel="stylesheet" href="../../player/player.css">
+<link rel="stylesheet" href="style.css">
+<main>
+<nav id="other" hidden>
+<button data-key="49">1</button><button data-key="50">2</button><button data-key="51">3</button>
+<button data-key="27">Esc</button><button data-key="80">Pause</button>
+<button id="sound">Mute</button><button id="full">Full screen</button>
+<button id="view" aria-label="Toggle game controls" aria-pressed="true">Hide</button><button id="settings" aria-expanded="false">More</button></nav>
+<div id="console"><div id="frame"><canvas tabindex="0" aria-label="Volfied DOS game"></canvas><img alt="Volfied" src="poster.png"></div>
+<div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
+
+<div id="actions"><button data-key="13">Enter</button><button data-key="32">Space</button></div></div></div>
+<div id="launch"><button id="boot">▶︎ &nbsp; Start game</button><p>Tap <strong>Enter</strong> on the grid, then <strong>Space</strong> at the title.</p><p>Choose <strong>1</strong> or <strong>2</strong> players, then difficulty.<br><strong>1</strong> Easy · <strong>2</strong> Normal · <strong>3</strong> Hard</p><p>Move past the first block, then hold <strong>Space</strong> and steer inward. Return to the edge to claim territory.</p></div>
+<section id="more" hidden>
+<div class="row"><button id="reset">Restart</button><button id="close">Done</button></div>
+<label>Volume <input type="range" min="0" max="100" id="volume"></label>
+<label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
+<p>Choose 1 or 2 players, then 1 for Easy, 2 for Normal or 3 for Hard.</p>
+<div id="keyboard"></div>
+<div class="row"><button data-key="8">Backspace</button><button data-key="46">Del</button><button data-key="32">Space</button><button data-key="13">Enter</button></div>
+<p>Space skips the story. Use S for sound or Q for silence. Esc quits the current game.</p>
+</section></main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({title:'Volfied',folder:'VOLFIED',command:'VOLFIED.EXE V A',cycles:3000,joystick:'none',
+ hold:b=>b.dataset.key==='13'?380:b.closest('#pad')?70:155,
+ files:[
+  "PASSVOL.HWP", "TGA.PRG", "01.RLE", "03.RLE", "VOLFIED.EXE", "06.RLE", "ADLIB.BIN", "R06.RLE", "16.RLE",
+  "08.RLE", "04.RLE", "R13.RLE", "TANDY.BIN", "13.RLE", "07.RLE", "R04.RLE", "R08.RLE", "12.RLE", "VGA.PRG",
+  "PASSVOL.H15", "R10.RLE", "10.RLE", "_00.RLE", "R01.RLE", "README.DOC", "CGA.PRG", "V.BAT", "R05.RLE",
+  "05.RLE", "R02.RLE", "14.RLE", "R16.RLE", "_99.RLE", "15.RLE", "R07.RLE", "BEEPER.BIN", "02.RLE", "R09.RLE",
+  "EGA.PRG", "11.RLE", "99.RLE", "R12.RLE", "R15.RLE", "R03.RLE", "_01.RLE", "R11.RLE", "09.RLE"
+ ]})
+</script>
+<!-- Game: Volfied. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Titus the Fox • MS-DOS</title>
+<link rel="stylesheet" href="../../player/player.css">
+<link rel="stylesheet" href="style.css">
+<main>
+<nav id="other" hidden>
+<button data-key="13">Enter</button><button data-key="17">Ctrl</button><button data-key="18">Alt</button>
+<button data-key="27">Esc</button><button id="pause">Pause</button>
+<button id="sound">Mute</button><button id="full">Full screen</button>
+<button id="view" aria-label="Toggle game controls" aria-pressed="true">Hide</button><button id="settings" aria-expanded="false">More</button></nav>
+<div id="console"><div id="frame"><canvas tabindex="0" aria-label="Titus the Fox DOS game"></canvas><img alt="Titus the Fox" src="poster.png"></div>
+<div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
+
+<div id="actions"><button data-key="38">Jump</button><button data-key="32">Space</button></div></div></div>
+<div id="launch"><h1>Titus the Fox</h1><h2>To Marrakech and Back</h2><button id="boot">Play game</button><p>Tap <strong>Space</strong> through the intro. Choose <strong>Start</strong> with <strong>Enter</strong>.</p><p>Use the D-pad to move, <strong>Jump</strong> to leap and <strong>Space</strong> to interact.</p></div>
+<section id="more" hidden>
+<div class="row"><button id="reset">Restart</button><button id="close">Done</button></div>
+<label>Volume <input type="range" min="0" max="100" id="volume"></label>
+<label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
+<p>Select Password in the game menu, then use these keys.</p>
+<div id="keyboard"></div>
+<div class="row"><button data-key="8">Backspace</button><button data-key="46">Del</button><button data-key="32">Space</button><button data-key="13">Enter</button></div>
+<p>Jump also works while holding Left or Right. Hold Down to crouch.</p>
+</section></main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({title:'Titus the Fox',folder:'FOX',command:'FOX.COM',cycles:6000,joystick:'none',
+ hold:b=>b.closest('#panel')?65:100,
+ files:[
+  "LEVEL4.SQZ", "SPREXP.SQZ", "LEVEL8.SQZ", "LEVELE.SQZ", "LEVEL2.SQZ", "LEVEL5.SQZ", "LEVEL7.SQZ",
+  "LEVELC.SQZ", "LEVELJ.SQZ", "TITRE.SQZ", "LEVEL0.SQZ", "LEVEL9.SQZ", "LEVELB.SQZ", "LEVEL1.SQZ", "GAME",
+  "LEVEL6.SQZ", "LEVEL3.SQZ", "MENU.SQZ", "MENUEGA.SQZ", "FOX.COM", "LEVELA.SQZ", "TITREEGA.SQZ", "LEVELG.SQZ",
+  "TITUS.SQZ", "FONTS.SQZ"
+ ]})
+</script>
+<!-- Game: Titus the Fox. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
+</html>
