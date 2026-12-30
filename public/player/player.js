@@ -148,8 +148,8 @@ setSize()
 size.oninput=()=>{setSize();extras?.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
 size.onpointerup=size.onpointercancel=size.onblur=()=>extras?.classList.remove('sizing')
 
-// DOSBox handles keys on the whole page, which would block the arrow keys on a slider.
-for(const slider of document.querySelectorAll('input[type=range]'))slider.onkeydown=slider.onkeyup=e=>e.stopPropagation()
+// DOSBox handles keys on the whole page, which would block the arrow keys on a slider and Space on a checkbox.
+for(const input of document.querySelectorAll('main input'))input.onkeydown=input.onkeyup=e=>e.stopPropagation()
 $('#boot').onclick=()=>{
  $('#launch').hidden=true; $('img').hidden=true; $('#panel').hidden=false
  $('main').classList.add('playing'); $('#other').hidden=false; cv.focus()
@@ -288,8 +288,26 @@ function useStick(){
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===finger)centreStick()}
 }
 let centreStick=()=>{}
+
+// With "Pad follows finger" on, the pad trails a finger that slides past its edge and goes back when it lifts.
+// It moves straight towards the finger, so the direction being pressed does not change.
+const follow=$('#follow')
+try{follow.checked=localStorage.getItem('bitshelf-follow')==='1'}catch{}
+follow.onchange=()=>{try{localStorage.setItem('bitshelf-follow',follow.checked?'1':'0')}catch{};cv.focus()}
+let trail=null
+function returnPad(){trail=null;$('#pad').style.translate=''}
+$('#pad').addEventListener('pointerdown',e=>{if(follow.checked&&!trail)trail={id:e.pointerId,x:0,y:0}})
+$('#pad').addEventListener('pointermove',e=>{
+ if(trail?.id!==e.pointerId)return
+ const r=$('#pad').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const far=Math.hypot(x,y),past=far-r.width/2
+ if(past<=0)return
+ trail.x+=x/far*past;trail.y+=y/far*past
+ $('#pad').style.translate=trail.x+'px '+trail.y+'px'
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('#pad').addEventListener(type,e=>{if(trail?.id===e.pointerId)returnPad()})
 function releaseAll(){
- centreStick()
+ centreStick();returnPad()
  active.clear();timers.forEach(clearTimeout)
  document.querySelectorAll('.held').forEach(b=>send(b,false))
 }

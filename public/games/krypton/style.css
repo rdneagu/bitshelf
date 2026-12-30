@@ -48,6 +48,8 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
 .tools{flex-wrap:wrap}
 .tools label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:13px}
 .tools input{accent-color:#ffb437;width:min(46%,260px)}
+.tools #follow{width:20px;height:20px;margin:0}
+#panel #actions{z-index:1}
 @media(orientation:landscape){.tools{flex-wrap:nowrap}.tools label{width:auto}.tools input{width:clamp(60px,13vw,120px)}}
 #hint{margin:7px 0 0;font-size:13px}
 @media(orientation:landscape){
@@ -68,7 +70,7 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
 #panel>div{scale:var(--size)}
 #pad{transform-origin:0 100%}
 #actions{transform-origin:100% 100%}
-@media(orientation:landscape) and (max-width:800px){
+@media(orientation:landscape) and (max-width:900px){
  .tools label{flex-direction:column;gap:2px;font-size:11px}
  .tools input{width:68px;margin:0}
 }
