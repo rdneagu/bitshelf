@@ -1,4 +1,0 @@
-/* Joystick, moved by player.js. Separate from player.css because Krypton Egg has its own styles. */
-#pad.stick button{display:none}
-#thumb{position:absolute;inset:27%;border-radius:50%;border:1px solid #9dc2ee;background:radial-gradient(circle at 36% 28%,#8fb0dc,#45608c 45%,#26375a);box-shadow:inset 0 2px 1px #ffffff55,0 6px 14px #000a;pointer-events:none}
-#pad.held #thumb{filter:brightness(1.25)}

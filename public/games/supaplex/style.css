@@ -5,7 +5,7 @@ button{border:1px solid #425975;background:linear-gradient(#283a51,#172333);box-
 .playing{padding-block:var(--top) var(--bottom);--game:min(100vw,calc((var(--available) - var(--bar) - 5px)*1.6))}
 [data-key="38"]{left:33%;top:0;--rot:0deg}
 #actions [data-key="13"]{top:4%;color:#061d17;background:linear-gradient(#baffd5,#62dfb2);border:2px solid #defff0}
-#more{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 2px);width:min(98vw,620px);max-height:calc(var(--available) - var(--bar) - 6px);overflow:auto;background:#101b2bfa;border:1px solid #746b50;padding:9px;border-radius:13px;box-shadow:0 0 36px #0009}
+main{--more:#101b2bfa}
 nav{width:min(94vw,795px)}
 nav #settings,nav #view,nav [data-key="80"]{flex:1}
 nav button{font-size:clamp(11px,1.7vw,15px)}

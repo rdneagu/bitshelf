@@ -4,12 +4,24 @@ const wasmUrl=new URL('wdosbox.wasm',document.currentScript.src)
 
 const ARROWS=[[37,'Left'],[39,'Right'],[38,'Up'],[40,'Down']]
 $('#pad').innerHTML=ARROWS.map(([key,name])=>`<button data-key="${key}" aria-label="${name}"></button>`).join('')
-$('#keyboard')?.replaceWith(...['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>{
- const row=document.createElement('div')
- row.className='row'
- row.innerHTML=[...keys].map(k=>`<button data-key="${k.charCodeAt(0)}">${k}</button>`).join('')
- return row
-}))
+
+// Buttons and settings that every game has. A page only lists the keys its own game needs.
+const extras=$('#more')
+const button=(id,text,more='')=>`<button id="${id}"${more}>${text}</button>`
+const keyRow=(keys,style='')=>`<div class="row ${style}">${keys.map(([key,name])=>`<button data-key="${key}">${name}</button>`).join('')}</div>`
+const setting=(name,input)=>`<label>${name} <input ${input}></label>`
+// data-more on the button bar names the tools that go under More because the bar is full.
+const bar=$('nav'),moved=(bar.dataset.more??'').split(' ')
+const tools=inMore=>[['sound','Mute'],['full','Full screen']].filter(([id])=>moved.includes(id)===inMore).map(([id,text])=>button(id,text)).join('')
+bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
+extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div><div class="settings">`+
+ setting('Volume','id="volume" type="range" min="0" max="100"')+
+ setting('Control size','id="size" type="range" min="60" max="150" step="5"')+
+ setting('Pad follows finger','id="follow" type="checkbox"')+
+ setting('Control opacity','id="fade" type="range" min="20" max="100"')+'</div>')
+$('#keyboard').outerHTML=keyRow([[27,'Esc'],...Array.from({length:12},(_,i)=>[112+i,'F'+(i+1)])],'function')+
+ ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
+ keyRow([[8,'Backspace'],[46,'Del'],[32,'Space'],[13,'Enter']])
 
 async function load(url){
  const r=await fetch(url)
@@ -35,7 +47,7 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // files     file names next to the game page
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
-// saves     DOS files to keep in the browser between visits
+// saves     DOS files to keep in the browser between visits, adds Export save and Import save under More
 // stick     replaces the D-pad with a joystick: 'mouse' moves the DOS mouse at any angle and speed,
 //           'keys' presses the arrow keys in eight directions
 // started   called once DOSBox is running
@@ -43,6 +55,7 @@ let game
 function play(options){
  game={joystick:'auto',saves:[],hold:()=>88,...options}
  if(game.stick)useStick()
+ if(game.saves.length)addSaveButtons()
  // Names such as TECH'S need escaping in a URL.
  game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
  game.data.catch(fail)
@@ -122,7 +135,8 @@ async function importSaves(file){
  replacing=true // so the running game does not overwrite the import while the page closes
  location.reload()
 }
-if($('#export')){
+function addSaveButtons(){
+ $('#more .row').insertAdjacentHTML('afterend',`<div class="row">${button('export','Export save')}${button('import','Import save')}</div>`)
  const picker=document.createElement('input')
  picker.type='file';picker.accept='.json,application/json'
  picker.onchange=()=>{if(picker.files[0])importSaves(picker.files[0]);picker.value=''}
@@ -145,11 +159,11 @@ const size=$('#size')
 try{size.value=localStorage.getItem('bitshelf-control-size')??100}catch{size.value=100}
 const setSize=()=>$('main').style.setProperty('--size',size.value/100)
 setSize()
-size.oninput=()=>{setSize();extras?.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
-size.onpointerup=size.onpointercancel=size.onblur=()=>extras?.classList.remove('sizing')
+size.oninput=()=>{setSize();extras.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
+size.onpointerup=size.onpointercancel=size.onblur=()=>extras.classList.remove('sizing')
 
-// DOSBox handles keys on the whole page, which would block the arrow keys on a slider.
-for(const slider of document.querySelectorAll('input[type=range]'))slider.onkeydown=slider.onkeyup=e=>e.stopPropagation()
+// DOSBox handles keys on the whole page, which would block the arrow keys on a slider and Space on a checkbox.
+for(const input of document.querySelectorAll('main input'))input.onkeydown=input.onkeyup=e=>e.stopPropagation()
 $('#boot').onclick=()=>{
  $('#launch').hidden=true; $('img').hidden=true; $('#panel').hidden=false
  $('main').classList.add('playing'); $('#other').hidden=false; cv.focus()
@@ -166,13 +180,11 @@ $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the curre
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
 document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
-const extras=$('#more')
-if(extras){
- $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
- $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
- $('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
- $('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
-}
+$('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
+$('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
+$('#fade').value=getComputedStyle($('#panel')).getPropertyValue('--alpha')*100
+$('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
+$('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
 cv.oncontextmenu=e=>e.preventDefault()
 let frozen=false,waiting=null
 // wdosbox.js calls this each time the emulator wakes from a sleep, which is what makes Pause work.
@@ -232,6 +244,12 @@ function bind(el){
  el.onpointercancel=el.onlostpointercapture=e=>change(e.pointerId,undefined,true)
 }
 for(const b of document.querySelectorAll('[data-key]')){
+ if(extras.contains(b)){
+  // Keys under More wait for a full tap, so a drag that starts on one scrolls the panel instead.
+  b.onclick=()=>{change('tap',b);change('tap')}
+  b.oncontextmenu=e=>e.preventDefault()
+  continue
+ }
  if(!b.closest('#pad'))bind(b)
  b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}
 }
@@ -288,8 +306,26 @@ function useStick(){
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===finger)centreStick()}
 }
 let centreStick=()=>{}
+
+// With "Pad follows finger" on, the pad trails a finger that slides past its edge and goes back when it lifts.
+// It moves straight towards the finger, so the direction being pressed does not change.
+const follow=$('#follow')
+try{follow.checked=localStorage.getItem('bitshelf-follow')==='1'}catch{}
+follow.onchange=()=>{try{localStorage.setItem('bitshelf-follow',follow.checked?'1':'0')}catch{};cv.focus()}
+let trail=null
+function returnPad(){trail=null;$('#pad').style.translate=''}
+$('#pad').addEventListener('pointerdown',e=>{if(follow.checked&&!trail)trail={id:e.pointerId,x:0,y:0}})
+$('#pad').addEventListener('pointermove',e=>{
+ if(trail?.id!==e.pointerId)return
+ const r=$('#pad').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const far=Math.hypot(x,y),past=far-r.width/2
+ if(past<=0)return
+ trail.x+=x/far*past;trail.y+=y/far*past
+ $('#pad').style.translate=trail.x+'px '+trail.y+'px'
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('#pad').addEventListener(type,e=>{if(trail?.id===e.pointerId)returnPad()})
 function releaseAll(){
- centreStick()
+ centreStick();returnPad()
  active.clear();timers.forEach(clearTimeout)
  document.querySelectorAll('.held').forEach(b=>send(b,false))
 }

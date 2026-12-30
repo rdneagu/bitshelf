@@ -40,7 +40,7 @@ For optional Pages hosting, check the site's visibility and your distribution pe
 
 ## Play
 
-Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More, or below the buttons in Krypton Egg, and is remembered for all games. Control size is next to it and changes the touch buttons. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
+Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More and is remembered for all games. Control size is next to it and changes the touch buttons. Turn on Pad follows finger to have the D-pad or joystick trail a finger that slides past its edge. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
 
 Supaplex progress is kept in the browser. Under More you can export it to a file and import it in another browser. Importing replaces the current save and restarts the game.
 
