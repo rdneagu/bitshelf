@@ -8,7 +8,6 @@ button{border:1px solid #525678;background:linear-gradient(#343357,#1b1e3a);box-
 main{--more:#141631fa;--stick:#4a5390}
 nav{width:min(94vw,710px)}
 nav button,nav #settings,nav #view,nav [data-key="80"]{flex:1}
-nav #full{flex:1.5}
 #pad button{background:linear-gradient(#485387,#20244d);border-color:#c2c6ff}
 #pad{background:radial-gradient(circle,#161835b0,#0b0b1588 65%,#8993d9aa 69%,#0f192a88 70%)}
 #pad:before{background:radial-gradient(circle,#343250,#11132d 48%,#868ab9 52%,#242545 63%)}
@@ -22,8 +21,8 @@ nav #full{flex:1.5}
  nav button{font-size:12px}
 }
 @media(max-width:480px){
- main{--bar:128px}
- nav{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr 1fr;gap:4px}
+ main{--bar:90px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:4px}
 }
 @media(orientation:portrait){
  #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}

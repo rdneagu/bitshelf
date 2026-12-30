@@ -40,16 +40,28 @@ For optional Pages hosting, check the site's visibility and your distribution pe
 
 ## Play
 
-Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More and is remembered for all games. Control size is next to it and changes the touch buttons. Turn off Joystick to use a D-pad with arrows. Turn on Pad follows finger to have the D-pad or joystick trail a finger that slides past its edge. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
+Select a game to launch it. The top bar shows starting controls. Open More for Mute and Full screen in every game. The launcher also has a fullscreen shortcut. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More and is remembered for all games. Control size is next to it and changes the touch buttons. Turn off Joystick to use a D-pad with arrows. Turn on Pad follows finger to have the D-pad or joystick trail a finger that slides past its edge. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
 
-Supaplex progress is kept in the browser. Under More you can export it to a file and import it in another browser. Importing replaces the current save and restarts the game.
+## Save progress
+
+Use the game’s own save feature first. BitShelf keeps its files in this browser. Under **More**, choose **Export save** to download a JSON backup or **Import save** to replace the current game’s saves and restart it. Export covers all slots for that title.
+
+| Game | How to save and resume |
+| --- | --- |
+| Supaplex | Use the player list. Backups include the hall of fame and saved game when present. |
+| Tyrian | In Full Game, choose Options → Save between levels. Choose Load Game on the title screen. |
+| Prince of Persia | From level 3, use More → Save level (Ctrl+G). Use Load level (Ctrl+L) during the title sequence. |
+| Secret Agent | On the island, open Menu (F1), press S to save or R to restore and choose 0–9. Pick the matching mission after import. |
+| Zorro | F2 saves and F3 loads. Choose one of six slots. |
+
+For games that use level passwords, keep the password separately. BitShelf saves DOS progress files, so exports do not capture a running emulator session.
 
 ## Contents
 
 - Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled) and Krypton Egg (DOS).
 - Aladdin, The Lion King, Prince of Persia 1.4, The Lost Vikings, Tyrian 2.1 (four episodes), Secret Agent (three missions), Dangerous Dave in the Haunted Mansion, Manic Miner and Zorro. Zorro has no intro movies. Bust-A-Move 2 was a demo and is excluded.
-- The nine additions use game.zip and the shared arcade.css. Include the top-level DOS folder and explicit directory entries in each ZIP. The player extracts these with js-dos before launch. Keep the filenames and directory names in DOS format. Use only trusted packages.
+- All games use game.zip. Nine share arcade.css. Include the top-level DOS folder and explicit directory entries in each ZIP. The player extracts these with js-dos before launch. Keep the filenames and directory names in DOS format. Use only trusted packages.
 - In Secret Agent, choose a mission by tapping its name or pressing 1, 2 or 3. Restart to switch missions. Tyrian supports diagonal steering and keeps TYRIAN.SAV in browser storage.
-- Each game loads from public/games/<id>/index.html in its own iframe, next to its DOS files, poster and styles. All games share the emulator and touch controls in public/player. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
+- Each game loads from public/games/<id>/index.html in its own iframe, next to its game.zip, poster and any custom styles. All games share the emulator and touch controls in public/player. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
 - Edit src/games.js for titles and startup hints. To replace a game keep its ID, folder name, cover filename and #boot button. See public/games/README.md for the settings. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
 - Emulator credits and GPL text are in public/player/LICENSE.txt. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.

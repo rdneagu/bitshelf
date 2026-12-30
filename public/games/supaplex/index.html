@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../../player/player.css">
 <link rel="stylesheet" href="style.css">
 <main>
-<nav id="other" hidden data-more="sound">
+<nav id="other" hidden>
 <button data-key="27">Esc</button><button data-key="80">Pause</button><button data-key="16" title="Hold to see your red disk count">Disks</button>
 <button data-key="109">Slower</button><button data-key="107">Faster</button></nav>
 <div id="console"><div id="frame"><canvas tabindex="0" aria-label="Supaplex DOS game"></canvas><img alt="Supaplex" src="poster.png"></div>
@@ -15,7 +15,7 @@
 <div id="actions"><button data-key="13">Enter</button><button data-key="32">Space</button></div></div></div>
 <div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Tap <strong>Space</strong> through the intro and again at the menu to play.<br><br>Tap an <strong>amber arrow on the right</strong> to clear a tile without moving. The blue joystick on the left moves Murphy.</p></div>
 <section id="more" hidden>
-<p>F1–F10 play demos from the main menu.</p>
+<p>Progress is stored in the player list. Export includes the player list, hall of fame and any saved game. F1–F10 play demos from the main menu.</p>
 <p>Tap an amber arrow to clear once. Hold Space alone to drop a red disk. Hold Disks to see how many you have. Enter toggles the status panel.</p>
 <div id="keyboard"></div>
 </section></main>
@@ -26,13 +26,7 @@
 <script>
 play({id:'supaplex',title:'Supaplex',folder:'SUPA',command:'SPFIX63.EXE',cycles:15000,
  saves:['PLAYER.LST','HALLFAME.LST','SAVEGAME.SAV'],
- files:[
-  "SPFIX63.EXE", "DEMO7.BIN", "DEMO0.BIN", "TITLE.DAT", "README.TXT", "FIXED.DAT", "LEVELS.DAT", "DEMO2.BIN",
-  "CHARS6.DAT", "CONTROLS.DAT", "DEMO4.BIN", "TITLE2.DAT", "SUPAPLEX.CFG", "PLAYER.LST", "DEMO6.BIN",
-  "MENU.DAT", "MYSPSIG.TXT", "DEMO9.BIN", "DEMO3.BIN", "MOVING.DAT", "SAMPLE.SND", "TESTSIG.EXE", "BACK.DAT",
-  "LEVEL.LST", "PALETTES.DAT", "GFX.DAT", "TITLE1.DAT", "DEMO8.BIN", "PANEL.DAT", "CHARS8.DAT", "SPFIX63.DOC",
-  "BLASTER.SND", "DEMO5.BIN", "BEEP.SND", "ROLAND.SND", "ADLIB.SND", "DEMO1.BIN"
- ]})
+ archive:'game.zip'})
 </script>
 <!-- Game: Supaplex. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
 </html>
