@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid #ffdf91}
 p{color:#c2cce4;font-size:14px;margin:12px 0 0;text-align:center}
 [hidden]{display:none!important}
 main:fullscreen{background:#070b17;display:grid;place-content:center;width:100%;padding:0}
-main{--size:1;--more:#101629fa;--bar:50px;--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom));position:relative}
+main{--size:1;--more:#101629fa;--stick:#45608c;--bar:50px;--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - env(safe-area-inset-top,0px) - var(--bottom));position:relative}
 main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:clamp(10px,4vw,42px);--game:min(96vw,860px,calc((100dvh - var(--pad)*var(--size) - 160px)*1.3333))}
 .playing header,.playing #frame,.tools{width:var(--game);margin-inline:auto}
 .playing header{padding-top:12px}

@@ -22,6 +22,8 @@ List the DOS files a game writes in `saves` and set `id` to the folder name. The
 
 Copy an existing folder, change its files and settings, add a cover JSON file and list the game in `src/games.js`.
 
-A game that can move at any angle can use a joystick in place of the D-pad. Set `stick` to `'mouse'` or `'keys'`, depending on what the game reads.
+The Joystick setting swaps the D-pad for a joystick that presses the same arrow keys, one at a time. If a game reads the mouse, set `stick:'mouse'` so its joystick moves at any angle. Set the joystick colour with `--stick` in `style.css`.
 
 The D-pad goes on the left and the action buttons on the right. Stack one or two action buttons, and place three or four in a cross.
+
+Use `blocked` to leave a direction out of the D-pad and joystick when a button already does it. Titus blocks Up because it has a Jump button.
