@@ -12,19 +12,26 @@
 <button data-key="17" class="ctrl" aria-label="Ctrl, shoot">Ctrl</button>
 <button data-key="32" class="gold" aria-label="Space, launch">Space</button>
 </div></div></div>
-<div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Press ↓ once at the menu, then Enter to select Play.</p></div>
+<div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>At the menu, move the ball onto <strong>PLAY</strong> and tap.</p></div>
 <div id="other" hidden><div class="tools">
 <button data-key="13">Enter</button><button data-key="80">Pause</button>
-<button id="sound">Mute</button><button id="full">Full screen</button><button id="reset">Restart</button>
-<label>Volume <input type="range" min="0" max="100" id="volume"></label>
+<button id="sound">Mute</button><button id="full">Full screen</button><button id="settings" aria-expanded="false">More</button>
 </div>
 <p id="hint">Space to launch &nbsp; · &nbsp; Ctrl to shoot</p></div>
+<section id="more" hidden>
+<div class="row"><button id="reset">Restart</button><button id="close" class="gold">Done</button></div>
+<p>Go back to the game menu and save before you leave, or new scores are lost.</p>
+<div class="row"><button id="save">Save scores</button><button id="export">Export scores</button><button id="import">Import scores</button></div>
+<label>Volume <input type="range" min="0" max="100" id="volume"></label>
+</section>
 </main>
 <script src="../../player/js-dos.js"></script>
 <script src="../../player/wdosbox.js"></script>
 <script src="../../player/player.js"></script>
+<script src="game.js"></script>
 <script>
-play({title:'Krypton Egg',folder:'KRYPTON',command:'KE',cycles:15000,
+play({id:'krypton',title:'Krypton Egg',folder:'KRYPTON',command:'KE',cycles:15000,
+ saves:['KE_SCORE.LST'],
  files:[
   "ORDER.FRM", "KE.ICO", "FILE_ID.DIZ", "KE.EXE", "KE.NFO", "README.TXT", "KE.PIF", "KE2.ICO", "PRINT.BAT",
   "KE.RSC", "DOS4GW.EXE", "SETUP.CFG"

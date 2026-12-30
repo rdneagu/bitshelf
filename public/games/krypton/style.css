@@ -43,10 +43,12 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
 .tools{justify-content:center;gap:6px;margin-top:10px;width:min(98vw,650px)}
 .tools button{font-size:clamp(11px,2.8vw,14px);padding:0 clamp(5px,1.5vw,14px);min-height:39px;white-space:nowrap}
 .tools [data-key="13"]{background:#284961;border-color:#5bb2ce}
-.tools{flex-wrap:wrap}
-.tools label{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-size:13px}
-.tools input{accent-color:#ffb437;width:min(46%,260px)}
-@media(orientation:landscape){.tools{flex-wrap:nowrap}.tools label{width:auto}.tools input{width:clamp(60px,13vw,120px)}}
+#more{position:fixed;z-index:3;inset:auto 0 8px;margin:auto;width:min(96vw,420px);padding:10px;background:#101a30fa;border:1px solid #425174;border-radius:13px;box-shadow:0 0 36px #0009}
+#more p{margin:4px 0 10px;font-size:13px}
+.row{display:flex;gap:6px;margin-bottom:6px}
+.row button{flex:1;padding:0 6px}
+label{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0;font-size:13px}
+input{accent-color:#ffb437;width:60%}
 #hint{margin:7px 0 0;font-size:13px}
 @media(orientation:landscape){
  main.playing{--pad:clamp(116px,min(19vw,41dvh),210px);--edge:clamp(6px,1.7vw,32px);--game:min(calc(100vw - 2 * (var(--pad) + var(--edge)) - 16px),calc((100dvh - 160px)*1.3333),1000px)}
