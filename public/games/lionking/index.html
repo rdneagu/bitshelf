@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Lion King · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="32">Space</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="The Lion King DOS game"></canvas><img src="poster.png" alt="The Lion King"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="cross"><button data-key="17">Roar</button><button data-key="18">Slash</button><button data-key="16">Maul</button><button data-key="32">Jump</button></div>
+ </div>
+</div>
+<div id="launch"><h1>The Lion King</h1><button id="boot">Play game</button><p>Enter at the prompt · Space jumps · Ctrl roars</p></div>
+<section id="more" hidden><p>Enter at the prompt · Space jumps · Ctrl roars</p><p>Use the arrows to move and Down to crouch. Adult Simba can slash with Alt and maul with Shift.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "LIONKING",
+  "command": "LIONKING.EXE",
+  "cycles": 20000,
+  "diagonal": true,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "title": "The Lion King",
+  "id": "lionking"
+})
+</script>
+
+</html>

@@ -78,9 +78,9 @@ function App(){
   <div className="back" key={g.id}><Art game={g}/></div>
   <div className="intro"><small><Sparkles/> Featured game</small><h1>{g.name}</h1>
   <p>{g.description}</p><div className="actions"><button className="primary" onClick={()=>play(g)}><Play fill="currentColor"/> Play now</button>{like(g)}</div></div>
-  <div className="slides"><button aria-label="Previous game" onClick={()=>setSlide((slide+5)%6)}><ChevronLeft/></button>
+  <div className="slides"><button aria-label="Previous game" onClick={()=>setSlide((slide+games.length-1)%games.length)}><ChevronLeft/></button>
   {games.map((s,i)=><button key={s.id} className="dot" aria-label={'Feature '+s.name} aria-pressed={i===slide} onClick={()=>setSlide(i)}/>)}
-  <button aria-label="Next game" onClick={()=>setSlide((slide+1)%6)}><ChevronRight/></button></div>
+  <button aria-label="Next game" onClick={()=>setSlide((slide+1)%games.length)}><ChevronRight/></button></div>
  </section>}
  <div className="heading"><h2>{query?'Search results':tab==='Library'?'All games':tab}<b>{list.length}</b></h2>
  <select value={genre} aria-label="Filter by genre" onChange={e=>setGenre(e.target.value)}>{['All genres',...new Set(games.map(x=>x.genre))].map(t=><option key={t}>{t}</option>)}</select></div>

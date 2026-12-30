@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dangerous Dave in the Haunted Mansion · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="32">Space</button><button data-key="13">Enter</button><button data-key="112">Help</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Dangerous Dave in the Haunted Mansion DOS game"></canvas><img src="poster.png" alt="Dangerous Dave in the Haunted Mansion"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="stack"><button data-key="18">Fire</button><button data-key="17">Jump</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Dangerous Dave in the Haunted Mansion</h1><button id="boot">Play game</button><p>Space to start · Ctrl jumps · Alt fires</p></div>
+<section id="more" hidden><p>Space to start · Ctrl jumps · Alt fires</p><p>Aim with Up or Down and fire with Alt. Release Fire to let Dave reload. Use Up at doors.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "DAVE",
+  "command": "HAUNTED.EXE",
+  "cycles": 4500,
+  "diagonal": true,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "title": "Dangerous Dave in the Haunted Mansion",
+  "id": "dave"
+})
+</script>
+
+</html>

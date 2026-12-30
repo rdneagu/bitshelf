@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prince of Persia · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="32">Space</button><button data-key="13">Enter</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Prince of Persia DOS game"></canvas><img src="poster.png" alt="Prince of Persia"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="stack"><button data-key="38">Jump</button><button data-key="16">Shift</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Prince of Persia</h1><button id="boot">Play game</button><p>Space to start · Hold Shift to grab a ledge</p></div>
+<section id="more" hidden><p>Space to start · Hold Shift to grab a ledge</p><p>Use arrows to run and Down to crouch. Hold Shift to take careful steps, grab ledges, pick up items or strike. Up blocks in sword fights.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "PRINCE",
+  "command": "PRINCE.EXE",
+  "cycles": 6000,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "blocked": [
+    "Up"
+  ],
+  "title": "Prince of Persia",
+  "id": "prince"
+})
+</script>
+
+</html>

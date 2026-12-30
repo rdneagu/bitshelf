@@ -1,6 +1,6 @@
 # BitShelf
 
-A React and Vite launcher for six DOS games. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
+A React and Vite launcher for fifteen DOS games. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
 
 **Keep the repository and site private unless you have permission to distribute the included games.** Site visitors can download the games. A private Git repository alone does not control access to the site. For personal use, serve locally or put the host behind authentication.
 
@@ -47,6 +47,9 @@ Supaplex progress is kept in the browser. Under More you can export it to a file
 ## Contents
 
 - Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled) and Krypton Egg (DOS).
+- Aladdin, The Lion King, Prince of Persia 1.4, The Lost Vikings, Tyrian 2.1 (four episodes), Secret Agent (three missions), Dangerous Dave in the Haunted Mansion, Manic Miner and Zorro. Zorro has no intro movies. Bust-A-Move 2 was a demo and is excluded.
+- The nine additions use game.zip and the shared arcade.css. Include the top-level DOS folder and explicit directory entries in each ZIP. The player extracts these with js-dos before launch. Keep the filenames and directory names in DOS format. Use only trusted packages.
+- In Secret Agent, choose a mission by tapping its name or pressing 1, 2 or 3. Restart to switch missions. Tyrian supports diagonal steering and keeps TYRIAN.SAV in browser storage.
 - Each game loads from public/games/<id>/index.html in its own iframe, next to its DOS files, poster and styles. All games share the emulator and touch controls in public/player. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
 - Edit src/games.js for titles and startup hints. To replace a game keep its ID, folder name, cover filename and #boot button. See public/games/README.md for the settings. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
 - Emulator credits and GPL text are in public/player/LICENSE.txt. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.

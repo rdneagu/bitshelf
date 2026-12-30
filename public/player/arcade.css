@@ -1,0 +1,38 @@
+@import "player.css";
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0e1020;color:#fff;font:15px system-ui}
+main{--more:#141631fa;--stick:#504998}
+.playing{padding-block:var(--top) var(--bottom);background:#050509}
+#frame{aspect-ratio:8/5;position:relative;width:var(--game);margin:auto;background:black;overflow:hidden}
+button{border:1px solid #605782;background:linear-gradient(#39355b,#201d38);color:#fff;border-radius:9px;font:bold 14px system-ui;cursor:pointer;touch-action:none}
+#boot,#missions button{background:#ffc86b;color:#301d06;padding:12px 18px}
+#launch{padding:8px}
+h1{font-size:clamp(18px,4vw,32px);margin:0 0 10px}
+#pad [aria-label=Up]{left:33%;top:0;--rot:0deg}
+#pad button{background:linear-gradient(#534c89,#292650);border-color:#c2c6ff}
+#panel #actions{height:var(--pad);right:max(10px,calc((var(--side) - var(--action))/2))}
+#panel #actions button{color:#081634;font-size:clamp(10px,calc(var(--pad)*.078),16px);background:linear-gradient(#9bf4ff,#55cde9);border:2px solid #cdfaff;top:4%;bottom:auto}
+#panel #actions button:last-child{top:auto;bottom:4%;background:linear-gradient(#ffe69d,#ffb548);border-color:#fff1bc}
+#panel #actions button:only-child{bottom:30%}
+#panel #actions.cross{width:var(--pad);right:max(5px,calc((var(--side) - var(--pad))/2))}
+#panel #actions.cross button{width:38%;height:38%;left:31%;top:0}
+#panel #actions.cross button:nth-child(2){top:31%;left:0;background:#96eec5}
+#panel #actions.cross button:nth-child(3){top:31%;left:62%;background:#d1b8ff}
+#panel #actions.cross button:last-child{top:62%;left:31%;background:linear-gradient(#ffe69d,#ffb548)}
+@media(orientation:landscape){
+ .playing{--game:min(calc(100vw - min(36vw,320px)),calc((var(--available) - var(--bar) - 5px)*1.6))}
+ .playing:has(#panel[hidden]){--game:min(100vw,calc((var(--available) - var(--bar) - 5px)*1.6))}
+}
+@media(orientation:portrait){
+ #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}
+ #panel{--diameter:var(--pad)}
+ #panel>div{bottom:0}
+ #panel #pad{left:4vw}
+ #panel #actions:not(.cross){right:12vw}
+}
+@media(max-width:580px){
+ main{--bar:90px}
+ nav{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:3px}
+ nav button{font-size:12px}
+}
+#pad [aria-label=Left]{top:33%;left:0;--rot:-90deg}
+#pad [aria-label=Right]{top:33%;right:0;--rot:90deg}

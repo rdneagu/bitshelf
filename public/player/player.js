@@ -44,12 +44,14 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // command   starts the game
 // cycles    emulator speed
 // joystick  DOSBox joysticktype, 'auto' unless set
+// archive   optional local ZIP with a top-level DOS folder, including directory entries
 // files     file names next to the game page
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
 // saves     DOS files to keep in the browser between visits, adds Export save and Import save under More
 // stick     set to 'mouse' if the joystick should move the DOS mouse, at any angle and speed,
 //           instead of pressing one arrow key at a time like the D-pad
+// diagonal  let the pad hold two arrow keys at once
 // blocked   directions to leave out of the D-pad and joystick, such as ['Up']
 // started   called once DOSBox is running
 let game
@@ -65,7 +67,10 @@ async function run(){
  // The launcher clicks #boot as soon as the page loads, so the downloads may still be going.
  const files=await game.data
  restoreSaves(files)
- Dos(cv,{cycles:game.cycles,joystick:game.joystick,onprogress:()=>{},onerror:console.error}).ready((fs,main)=>{
+ Dos(cv,{cycles:game.cycles,joystick:game.joystick,onprogress:()=>{},onerror:console.error}).ready(async (fs,main)=>{
+  if(game.archive){
+   try{await fs.extract(game.archive)}catch(error){fail(error);return}
+  }
   for(const [name,data] of Object.entries(files))fs.createFile('/'+game.folder+'/'+name,data)
   if(game.saves.length)watchSaves(fs.fs)
   main(['-c','cd '+game.folder,'-c',game.command]).then(c=>{window.ci=c;game.started?.()})
@@ -242,16 +247,30 @@ function direction(e){
  const name=!game.blocked.includes(main[0])?main[0]:other[1]>main[1]*.4&&!game.blocked.includes(other[0])?other[0]:null
  return name?$('#pad [aria-label="'+name+'"]'):undefined
 }
+function steer(e,immediate=false){
+ if(!game.diagonal)return change(e.pointerId,direction(e),immediate)
+ // Track each axis independently so crossing a diagonal keeps the held key down.
+ const pad=$('#pad'),r=pad.getBoundingClientRect()
+ const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+ const threshold=Math.max(.12,Math.max(Math.abs(x),Math.abs(y))*.4)
+ const arrow=name=>pad.querySelector('[aria-label="'+name+'"]')
+ change(e.pointerId,Math.abs(x)>=threshold?arrow(x<0?'Left':'Right'):undefined,immediate)
+ change('vertical'+e.pointerId,Math.abs(y)>=threshold?arrow(y<0?'Up':'Down'):undefined,immediate)
+}
 function bind(el){
  const pad=el.id==='pad'
  el.oncontextmenu=e=>e.preventDefault()
  el.onpointerdown=e=>{
   e.preventDefault();el.setPointerCapture(e.pointerId)
-  change(e.pointerId,pad?direction(e):el)
+  if(pad)steer(e);else change(e.pointerId,el)
  }
- if(pad)el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))change(e.pointerId,direction(e),true)}
- el.onpointerup=e=>change(e.pointerId)
- el.onpointercancel=el.onlostpointercapture=e=>change(e.pointerId,undefined,true)
+ if(pad)el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))steer(e,true)}
+ function end(e,immediate){
+  change(e.pointerId,undefined,immediate)
+  if(pad&&game.diagonal)change('vertical'+e.pointerId,undefined,immediate)
+ }
+ el.onpointerup=e=>end(e,false)
+ el.onpointercancel=el.onlostpointercapture=e=>end(e,true)
 }
 for(const b of document.querySelectorAll('[data-key]')){
  if(extras.contains(b)){

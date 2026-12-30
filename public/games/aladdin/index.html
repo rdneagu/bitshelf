@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aladdin · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="32">Space</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Aladdin DOS game"></canvas><img src="poster.png" alt="Aladdin"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="cross"><button data-key="18">Apple</button><button data-key="17">Sword</button><button data-key="32">Jump</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Aladdin</h1><button id="boot">Play game</button><p>Enter at the prompt · Space jumps · Ctrl swings · Alt throws</p></div>
+<section id="more" hidden><p>Enter at the prompt · Space jumps · Ctrl swings · Alt throws</p><p>Use the arrows to run, duck and look up. Throw apples at distant enemies. Use the sword up close.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "ALADDIN",
+  "command": "ALADDIN.EXE",
+  "cycles": 18000,
+  "diagonal": true,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "title": "Aladdin",
+  "id": "aladdin"
+})
+</script>
+
+</html>

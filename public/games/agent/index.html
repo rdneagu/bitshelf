@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secret Agent · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="78">New</button><button data-key="32">Space</button><button data-key="112">Menu</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Secret Agent DOS game"></canvas><img src="poster.png" alt="Secret Agent"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="stack"><button data-key="18">Fire</button><button data-key="17">Jump</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Secret Agent</h1><button id="boot">Play game</button><div id="missions" hidden><p>Choose a mission</p><button>1 · Red Rock Rover</button> <button>2 · Kill Again Island</button> <button>3 · Dr. No Body</button></div><p>Choose 1–3 · Enter or N starts · Up enters a base</p></div>
+<section id="more" hidden><p>Choose 1–3 · Enter or N starts · Up enters a base</p><p>Move with the arrows. Ctrl jumps and Alt fires. Restart to return to mission selection.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "AGENT",
+  "command": "SAM1.EXE",
+  "cycles": 5000,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "title": "Secret Agent",
+  "id": "agent"
+})
+</script>
+<script src="missions.js"></script>
+</html>
