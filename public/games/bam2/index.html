@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bust-A-Move 2 • MS-DOS</title>
+<link rel="stylesheet" href="../../player/player.css">
+<link rel="stylesheet" href="style.css">
+<main>
+<nav id="other" hidden>
+<button data-key="27">Esc</button><button data-key="80">Pause</button></nav>
+<div id="console"><div id="frame"><canvas tabindex="0" aria-label="Bust-A-Move 2 DOS game"></canvas><img alt="Bust-A-Move 2" src="poster.png"></div>
+<div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
+
+<div id="actions"><button data-key="32">Shoot</button></div></div></div>
+<div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Tap <strong>Shoot</strong> at the title and on the map to begin.</p><p><strong>Left</strong> and <strong>Right</strong> aim, <strong>Up</strong> and <strong>Down</strong> fine-tune. Join three bubbles of a colour to pop them.</p><p>This is the 1997 demo.</p></div>
+<section id="more" hidden>
+<p>Esc ends the current game, then quits.</p>
+<div id="keyboard"></div>
+</section></main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({title:'Bust-A-Move 2',folder:'BAM2',command:'BM2.EXE',joystick:'none',cycles:'max',
+ files:[
+  "2X/AZONE.BIN", "2X/BZONE.BIN", "2X/CZONE.BIN", "2X/DZONE.BIN", "2X/EZONE.BIN", "2X/FZONE.BIN", "BAM00000.DAT",
+  "BAM00001.DAT", "BAM00002.DAT", "BM2.EXE", "DIG/AUDIODRV.DIG", "DIG/IWAV.DIG", "DIG/JAMMER.DIG",
+  "DIG/NVDIG.DIG", "DIG/PROAUDIO.DIG", "DIG/RAP10.DIG", "DIG/SB16.DIG", "DIG/SBLASTER.DIG", "DIG/SBPRO.DIG",
+  "DIG/SNDSCAPE.DIG", "DIG/SNDSYS.DIG", "DIG/ULTRA.DIG", "DOS4GW.EXE", "GFX/FONTS/FIX4X5.FNT",
+  "GFX/FONTS/PC8X8.FNT", "README.TXT", "WAVS/SAMPLE0.WAV", "WAVS/SAMPLE1.WAV", "WAVS/SAMPLE10.WAV",
+  "WAVS/SAMPLE11.WAV", "WAVS/SAMPLE14.WAV", "WAVS/SAMPLE15.WAV", "WAVS/SAMPLE16.WAV", "WAVS/SAMPLE17.WAV",
+  "WAVS/SAMPLE19.WAV", "WAVS/SAMPLE2.WAV", "WAVS/SAMPLE28.WAV", "WAVS/SAMPLE29.WAV", "WAVS/SAMPLE30.WAV",
+  "WAVS/SAMPLE31.WAV", "WAVS/SAMPLE4.WAV", "WAVS/SAMPLE5.WAV", "WAVS/SAMPLE6.WAV", "WAVS/SAMPLE8.WAV"
+ ]})
+</script>
+<!-- Game: Bust-A-Move 2. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
+</html>

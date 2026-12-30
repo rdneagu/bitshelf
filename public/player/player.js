@@ -51,6 +51,7 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // stick     set to 'mouse' if the joystick should move the DOS mouse, at any angle and speed,
 //           instead of pressing one arrow key at a time like the D-pad
 // blocked   directions to leave out of the D-pad and joystick, such as ['Up']
+// diagonals set to true if slanting the D-pad or joystick should press two arrow keys
 // started   called once DOSBox is running
 let game
 function play(options){
@@ -58,7 +59,7 @@ function play(options){
  for(const name of game.blocked)$('#pad [aria-label="'+name+'"]').hidden=true
  if(game.saves.length)addSaveButtons()
  // Names such as TECH'S need escaping in a URL.
- game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
+ game.data=Promise.all([wasm,...game.files.map(name=>load(name.split('/').map(encodeURIComponent).join('/')))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
  game.data.catch(fail)
 }
 async function run(){
@@ -231,27 +232,34 @@ function change(id,b,immediate=false){
   active.set(id,b)
  }
 }
-function direction(e){
- if(movesMouse())return
+// The arrow buttons a finger on the pad should press: one, or two for a diagonal if the game wants them.
+function directions(e){
+ if(movesMouse())return []
  const r=$('#pad').getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
  // No outer limit, so a finger that slides off the D-pad keeps steering until it lifts.
- if(Math.hypot(x,y)<.12)return
+ if(Math.hypot(x,y)<.12)return []
+ const arrow=name=>name&&!game.blocked.includes(name)?$('#pad [aria-label="'+name+'"]'):undefined
  const across=[x<0?'Left':'Right',Math.abs(x)],along=[y<0?'Up':'Down',Math.abs(y)]
+ const slanted=(a,b)=>a[1]>b[1]*.4
+ if(game.diagonals)return [arrow(slanted(across,along)&&across[0]),arrow(slanted(along,across)&&along[0])]
  const [main,other]=across[1]>=along[1]?[across,along]:[along,across]
  // Slanting into a blocked direction keeps the other one pressed.
- const name=!game.blocked.includes(main[0])?main[0]:other[1]>main[1]*.4&&!game.blocked.includes(other[0])?other[0]:null
- return name?$('#pad [aria-label="'+name+'"]'):undefined
+ return [arrow(main[0])||arrow(slanted(other,main)&&other[0])]
+}
+function steer(id,[first,second]=[],immediate){
+ change(id,first,immediate)
+ change(id+'-second',second,immediate)
 }
 function bind(el){
  const pad=el.id==='pad'
  el.oncontextmenu=e=>e.preventDefault()
  el.onpointerdown=e=>{
   e.preventDefault();el.setPointerCapture(e.pointerId)
-  change(e.pointerId,pad?direction(e):el)
+  if(pad)steer(e.pointerId,directions(e));else change(e.pointerId,el)
  }
- if(pad)el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))change(e.pointerId,direction(e),true)}
- el.onpointerup=e=>change(e.pointerId)
- el.onpointercancel=el.onlostpointercapture=e=>change(e.pointerId,undefined,true)
+ if(pad)el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))steer(e.pointerId,directions(e),true)}
+ el.onpointerup=e=>steer(e.pointerId)
+ el.onpointercancel=el.onlostpointercapture=e=>steer(e.pointerId,[],true)
 }
 for(const b of document.querySelectorAll('[data-key]')){
  if(extras.contains(b)){

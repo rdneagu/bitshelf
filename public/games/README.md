@@ -27,3 +27,5 @@ The Joystick setting swaps the D-pad for a joystick that presses the same arrow 
 The D-pad goes on the left and the action buttons on the right. Stack one or two action buttons, and place three or four in a cross.
 
 Use `blocked` to leave a direction out of the D-pad and joystick when a button already does it. Titus blocks Up because it has a Jump button.
+
+Set `diagonals:true` if slanting the D-pad or joystick should press two arrow keys, as in Tyrian. For three or four action buttons, add `class="cross"` to `#actions` and list them in the order top, left, right, bottom.

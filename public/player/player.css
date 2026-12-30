@@ -39,6 +39,13 @@ nav #settings{color:#ffe0a4}
 #actions button{border-radius:50%;font-size:clamp(11px,calc(var(--pad)*.087),17px);letter-spacing:-.4px;font-weight:800}
 #actions [data-key="32"]{bottom:4%;color:#271900;background:linear-gradient(#fff0a1,#ffaf3f);border:2px solid #fff5d9}
 #panel button.held{box-shadow:0 0 16px #ffefc5;transform:scale(.96);filter:brightness(1.6)}
+/* Three or four action buttons sit in a cross, like on a controller. */
+#panel #actions.cross{width:var(--diameter);height:var(--diameter);right:max(8px,calc((var(--side) - var(--diameter))/2));transform-origin:100% 100%}
+#panel #actions.cross button{width:37%;height:37%}
+#panel #actions.cross button:nth-child(1){inset:0 auto auto 31.5%}
+#panel #actions.cross button:nth-child(2){inset:31.5% auto auto 0}
+#panel #actions.cross button:nth-child(3){inset:31.5% 0 auto auto}
+#panel #actions.cross button:nth-child(4){inset:auto auto 0 31.5%}
 /* --size comes from the Control size slider. Controls grow inwards from the screen edges. */
 #panel>div{scale:var(--size)}
 #pad{transform-origin:0 100%}

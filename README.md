@@ -1,6 +1,6 @@
 # BitShelf
 
-A React and Vite launcher for six DOS games. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
+A React and Vite launcher for ten DOS games. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
 
 **Keep the repository and site private unless you have permission to distribute the included games.** Site visitors can download the games. A private Git repository alone does not control access to the site. For personal use, serve locally or put the host behind authentication.
 
@@ -42,11 +42,11 @@ For optional Pages hosting, check the site's visibility and your distribution pe
 
 Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More and is remembered for all games. Control size is next to it and changes the touch buttons. Turn off Joystick to use a D-pad with arrows. Turn on Pad follows finger to have the D-pad or joystick trail a finger that slides past its edge. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
 
-Supaplex progress is kept in the browser. Under More you can export it to a file and import it in another browser. Importing replaces the current save and restarts the game.
+Supaplex, Tyrian and Secret Agent progress is kept in the browser. Under More you can export it to a file and import it in another browser. Importing replaces the current save and restarts the game.
 
 ## Contents
 
-- Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled) and Krypton Egg (DOS).
+- Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled), Krypton Egg (DOS), Tyrian 2.1 (freeware), Secret Agent episode 1 (shareware), Manic Miner PC 1.51 (freeware) and the Bust-A-Move 2 demo.
 - Each game loads from public/games/<id>/index.html in its own iframe, next to its DOS files, poster and styles. All games share the emulator and touch controls in public/player. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
 - Edit src/games.js for titles and startup hints. To replace a game keep its ID, folder name, cover filename and #boot button. See public/games/README.md for the settings. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
 - Emulator credits and GPL text are in public/player/LICENSE.txt. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manic Miner • MS-DOS</title>
+<link rel="stylesheet" href="../../player/player.css">
+<link rel="stylesheet" href="style.css">
+<main>
+<nav id="other" hidden>
+<button data-key="27">Esc</button><button data-key="65">Pause</button><button data-key="72">Music</button></nav>
+<div id="console"><div id="frame"><canvas tabindex="0" aria-label="Manic Miner DOS game"></canvas><img alt="Manic Miner" src="poster.png"></div>
+<div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
+
+<div id="actions"><button data-key="32">Jump</button><button data-key="13">Enter</button></div></div></div>
+<div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Tap <strong>Enter</strong> to skip the loading screen and again to start.</p><p>Collect every flashing key before your air runs out, then reach the exit.</p></div>
+<section id="more" hidden>
+<p>F1 on the title screen changes the speed, music and levels.</p>
+<div id="keyboard"></div>
+</section></main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({title:'Manic Miner',folder:'MANIC',command:'MANIC.EXE',joystick:'none',cycles:20000,blocked:['Up','Down'],
+ files:[
+  "LICENSE.TXT", "MANIC.EXE", "MM-CONF.CFG", "MM-DATA1.DAT", "MM-DATA2.DAT", "MM-DATA3.DAT", "MM-DATA4.DAT", "MM-MIDAS.CFG",
+  "README.TXT"
+ ]})
+</script>
+<!-- Game: Manic Miner. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
+</html>
