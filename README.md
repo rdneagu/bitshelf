@@ -40,7 +40,7 @@ For optional Pages hosting, check the site's visibility and your distribution pe
 
 ## Play
 
-Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
+Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Volume is under More, or below the buttons in Krypton Egg, and is remembered for all games. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
 
 ## Contents
 

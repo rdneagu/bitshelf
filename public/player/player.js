@@ -53,18 +53,29 @@ async function run(){
  })
 }
 let ac, gain, muted=false
+const volume=$('#volume')
+try{volume.value=localStorage.getItem('bitshelf-volume')??100}catch{volume.value=100}
+function setGain(){
+ // Squared because loudness is not linear. This makes the low end of the slider usable.
+ if(gain)gain.gain.value=muted?0:(volume.value/100)**2
+ $('#sound').textContent=muted?'Unmute':'Mute'
+}
+volume.oninput=()=>{muted=false;setGain();try{localStorage.setItem('bitshelf-volume',volume.value)}catch{}}
+volume.onpointerup=()=>cv.focus()
+// DOSBox handles keys on the whole page, which would block the arrow keys on a slider.
+for(const slider of document.querySelectorAll('input[type=range]'))slider.onkeydown=slider.onkeyup=e=>e.stopPropagation()
 $('#boot').onclick=()=>{
  $('#launch').hidden=true; $('img').hidden=true; $('#panel').hidden=false
  $('main').classList.add('playing'); $('#other').hidden=false; cv.focus()
  try{
- ac=new AudioContext();ac.resume(); gain=ac.createGain();gain.connect(ac.destination)
+ ac=new AudioContext();ac.resume(); gain=ac.createGain();gain.connect(ac.destination);setGain()
  const connect=AudioNode.prototype.connect
  AudioNode.prototype.connect=function(dest,...rest){return connect.call(this,this.context===ac&&dest===ac.destination&&this!==gain?gain:dest,...rest)}
  window.AudioContext=function(){return ac}
- }catch(e){$('#sound').hidden=true}
+ }catch(e){$('#sound').hidden=volume.parentElement.hidden=true}
  run().catch(()=>{}) // play() reports failed downloads
 }
-$('#sound').onclick=()=>{muted=!muted;gain.gain.value=muted?0:1;$('#sound').textContent=muted?'Unmute':'Mute';cv.focus()}
+$('#sound').onclick=()=>{muted=!muted;setGain();cv.focus()}
 $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the current game.')) location.reload();else cv.focus()}
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
