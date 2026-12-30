@@ -178,8 +178,13 @@ $('#boot').onclick=()=>{
 $('#sound').onclick=()=>{muted=!muted;setGain();cv.focus()}
 $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the current game.')) location.reload();else cv.focus()}
 if(!document.fullscreenEnabled)$('#full').hidden=true
-$('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
-document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
+// The launcher can also make the game full screen. Only its document knows about both, so ask that one.
+const page=window.parent.document
+const showFull=()=>$('#full').textContent=page.fullscreenElement?'Exit full':'Full screen'
+$('#full').onclick=()=>{(page.fullscreenElement?page.exitFullscreen():$('main').requestFullscreen()).catch(console.error);cv.focus()}
+page.addEventListener('fullscreenchange',showFull)
+window.addEventListener('pagehide',()=>page.removeEventListener('fullscreenchange',showFull))
+showFull()
 $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
 $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
 $('#fade').value=getComputedStyle($('#panel')).getPropertyValue('--alpha')*100
