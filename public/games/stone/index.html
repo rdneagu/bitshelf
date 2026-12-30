@@ -15,7 +15,6 @@
 <div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Press Space to skip the intro.<br>At the menu, press F1 to play.</p></div>
 <section id="more" hidden>
 <div class="row"><button id="sound">Mute</button><button id="full">Full screen</button><button id="reset">Restart</button><button id="close">Done</button></div>
-<div class="row"><button id="export">Export scores</button><button id="import">Import scores</button></div>
 <label>Volume <input type="range" min="0" max="100" id="volume"></label>
 <label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
 <p>F2 opens the magic word screen from the main menu.</p>
@@ -26,8 +25,7 @@
 <script src="../../player/wdosbox.js"></script>
 <script src="../../player/player.js"></script>
 <script>
-play({id:'stone',title:'Stone Age',folder:'STONE',command:'STONEAGE.BAT',cycles:15000,
- saves:['STONEAGE.HI'],
+play({title:'Stone Age',folder:'STONE',command:'STONEAGE.BAT',cycles:15000,
  files:[
   "STONEAGE.HI", "1STARDUS.CMF", "8GOLDVAL.CMF", "2BONESTO.CMF", "SA_V1_00.EXE", "5DR_TALE.CMF", "3PLASTIC.CMF",
   "FXDRIVER.EXE", "7WILDLIF.CMF", "4AUSTORM.CMF", "6NO_CHOI.CMF", "STONEAGE.BAT", "INSTALL.BAT"

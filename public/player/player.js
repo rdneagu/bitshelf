@@ -58,7 +58,7 @@ async function run(){
 // Saves are kept in localStorage as {file name: base64}, copied from the DOS files while the game runs.
 const encode=data=>btoa(Array.from(data,x=>String.fromCharCode(x)).join(''))
 const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0))
-let dos,saved={},replacing=false,keepSaves=()=>{}
+let saved={},replacing=false,keepSaves=()=>{}
 const saveKey=()=>'bitshelf-save-'+game.id
 function restoreSaves(files){
  let stored={}
@@ -72,8 +72,7 @@ function restoreSaves(files){
   if(files[name])saved[name]=encode(files[name])
  }
 }
-function watchSaves(fs){
- dos=fs
+function watchSaves(dos){
  const last={}
  keepSaves=leaving=>{
   if(replacing)return
@@ -160,8 +159,8 @@ const extras=$('#more')
 if(extras){
  $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
  $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
- if($('#fade'))$('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
- if($('#view'))$('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
+ $('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
+ $('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
 }
 cv.oncontextmenu=e=>e.preventDefault()
 let frozen=false,waiting=null

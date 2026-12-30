@@ -4,7 +4,7 @@ Each folder holds one DOS game. The matching `<id>.json` file holds its library 
 
 - `index.html` has the game's buttons and help text, then calls `play()` with its DOS settings and the list of files to load. The options are described in `../player/player.js`.
 - `style.css` has the game's own look on top of `../player/player.css`. Krypton Egg has a different layout and does not use the shared styles.
-- `game.js` is only there when a game needs extra behaviour. Supaplex has arrows that clear a tile. Krypton Egg has a button that makes the game write its scores. Bumpy answers the display setup screens.
+- `game.js` is only there when a game needs extra behaviour. Supaplex has arrows that clear a tile. Bumpy answers the display setup screens.
 - `poster.*` is shown before the game starts.
 - Everything else is a DOS file. Names must match the `files` list exactly, including case.
 
