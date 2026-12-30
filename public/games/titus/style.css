@@ -28,14 +28,14 @@ nav #full{flex:1.5}
 @media(orientation:portrait){
  #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}
  #panel{--diameter:var(--pad)}
- #panel #actions{left:12vw}
- #panel #pad{right:6vw}
+ #panel #actions{right:12vw}
+ #panel #pad{left:6vw}
  #panel>div{bottom:0}
 }
 @media(orientation:landscape) and (min-width:500px){
- .playing{--left-space:calc(var(--pad)*.4 + 20px);--game:min(calc(100vw - var(--left-space) - 132px),calc((var(--available) - var(--bar) - 5px)*1.6));--left-margin:min(calc((100vw - var(--game))/2),calc(100vw - var(--game) - 132px))}
- .playing #frame{margin-left:var(--left-margin)}
- #panel #actions{left:calc((var(--left-margin) - var(--action))/2)}
+ .playing{--right-space:calc(var(--pad)*.4 + 20px);--game:min(calc(100vw - var(--right-space) - 132px),calc((var(--available) - var(--bar) - 5px)*1.6));--right-margin:min(calc((100vw - var(--game))/2),calc(100vw - var(--game) - 132px))}
+ .playing #frame{margin-right:var(--right-margin)}
+ #panel #actions{right:calc((var(--right-margin) - var(--action))/2)}
 }
 h1{font-size:clamp(22px,4vw,38px);margin:0;letter-spacing:-1px;color:#fff4d9}
 h2{font-size:14px;letter-spacing:1px;color:#ffc071;font-weight:600;margin:0 0 16px}

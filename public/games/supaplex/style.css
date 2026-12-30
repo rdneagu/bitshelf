@@ -9,9 +9,9 @@ button{border:1px solid #425975;background:linear-gradient(#283a51,#172333);box-
 nav{width:min(94vw,795px)}
 nav #settings,nav #view,nav [data-key="80"]{flex:1}
 nav button{font-size:clamp(11px,1.7vw,15px)}
-#panel #pad{bottom:3%;width:var(--move);height:var(--move);right:var(--offset)}
+#panel #pad{bottom:3%;width:var(--move);height:var(--move);left:var(--offset)}
 #panel{--move:min(var(--diameter),calc((var(--game)*.625 - 12px)*.50));--mini:calc(var(--move)*.85);--offset:max(7px,calc((var(--side) - var(--move))/2))}
-#panel #clearPad{position:absolute;width:var(--mini);height:var(--mini);bottom:calc(3% + var(--move) + 9px);left:max(7px,calc((var(--side) - var(--mini))/2));opacity:min(1,calc(var(--alpha) + .15));pointer-events:none}
+#panel #clearPad{position:absolute;width:var(--mini);height:var(--mini);bottom:calc(3% + var(--move) + 9px);right:max(7px,calc((var(--side) - var(--mini))/2));opacity:min(1,calc(var(--alpha) + .15));pointer-events:none}
 #clearPad button{height:35%;width:35%;border:1px solid #ffdb87;border-radius:32%;background:linear-gradient(#ffe39b,#ffb548);pointer-events:auto}
 #clearPad button:after{content:"";background:#462200;clip-path:polygon(50% 0,100% 48%,71% 48%,71% 96%,29% 96%,29% 48%,0 48%);width:39%;aspect-ratio:1;transform:rotate(var(--turn))}
 #clearPad [data-eat="38"]{top:0;left:32.5%;--turn:0deg}
@@ -35,18 +35,18 @@ nav button{font-size:clamp(11px,1.7vw,15px)}
  nav{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;width:min(100%,620px)}
  #console{padding-bottom:calc(var(--pad)*var(--size) + 12px)}
  #panel{--move:var(--pad);--mini:calc(var(--pad)*.89);--offset:3vw}
- #panel #actions{left:calc((100vw - var(--action) - var(--move) + var(--mini))/2)}
+ #panel #actions{right:calc((100vw - var(--action) - var(--move) + var(--mini))/2)}
  #panel #pad,#panel #actions{bottom:0}
- #panel #clearPad{bottom:calc((var(--move) - var(--mini))/2);left:3vw}
+ #panel #clearPad{bottom:calc((var(--move) - var(--mini))/2);right:3vw}
 }
 @media(orientation:portrait) and (max-width:360px){main{--pad:33vw}}
 @media(orientation:landscape){
- #panel #actions{bottom:3%;height:var(--move);left:max(calc(var(--offset) + (var(--move) - var(--action))/2),calc((var(--side) - var(--action))/2))}
+ #panel #actions{bottom:3%;height:var(--move);right:max(calc(var(--offset) + (var(--move) - var(--action))/2),calc((var(--side) - var(--action))/2))}
  #panel{--action:max(44px,calc(var(--move)*.42))}
- #panel #clearPad{left:calc(var(--offset) + (var(--move) - var(--mini))/2)}
+ #panel #clearPad{right:calc(var(--offset) + (var(--move) - var(--mini))/2)}
  #panel #pad{bottom:4%}
 }
-#panel #clearPad{transform-origin:0 100%}
+#panel #clearPad{transform-origin:100% 100%}
 /* Three groups share the width in portrait, so they can only grow a little on a phone. */
 @media(orientation:portrait) and (max-width:680px){
  .playing #console,.playing #panel{--fit:min(var(--size),1.15)}
