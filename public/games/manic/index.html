@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manic Miner · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="112">Setup</button><button data-key="72">Music</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Manic Miner DOS game"></canvas><img src="poster.png" alt="Manic Miner"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="stack"><button data-key="32">Jump</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Manic Miner</h1><button id="boot">Play game</button><p>Enter accepts sound settings and starts · Space jumps</p></div>
+<section id="more" hidden><p>Enter accepts sound settings and starts · Space jumps</p><p>The pad sends Q and W for left and right. Jump with Space. Press Enter through the sound setup and title screens.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+// The pad uses direction labels for hit testing. Only the DOS keys change.
+$('#pad [aria-label="Left"]').dataset.key = 81
+$('#pad [aria-label="Right"]').dataset.key = 87
+play({
+  "folder": "MANIC",
+  "command": "MANIC.EXE",
+  "cycles": 9000,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "blocked": [
+    "Up",
+    "Down"
+  ],
+  "title": "Manic Miner",
+  "id": "manic"
+})
+</script>
+
+</html>

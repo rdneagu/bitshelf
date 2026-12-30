@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zorro · BitShelf</title>
+<link rel="stylesheet" href="../../player/arcade.css">
+<main>
+<nav id="other" hidden data-more="sound full"><button data-key="13">Enter</button><button data-key="112">Help</button><button data-key="113">Save</button><button data-key="114">Load</button><button data-key="27">Esc</button><button id="pause">Pause</button></nav>
+<div id="console">
+ <div id="frame"><canvas tabindex="0" aria-label="Zorro DOS game"></canvas><img src="poster.png" alt="Zorro"></div>
+ <div id="panel" hidden>
+  <div id="pad" role="group" aria-label="D-pad"></div>
+  <div id="actions" class="cross"><button data-key="38">Climb</button><button data-key="17">Whip</button><button data-key="18">Sword</button><button data-key="13">Leap</button></div>
+ </div>
+</div>
+<div id="launch"><h1>Zorro</h1><button id="boot">Play game</button><p>Enter leaps · Ctrl uses the whip · Alt draws or strikes</p></div>
+<section id="more" hidden><p>Enter leaps · Ctrl uses the whip · Alt draws or strikes</p><p>Up climbs or blocks. Down crouches or puts the sword away. Enter turns with the sword drawn. F2 and F3 save and load within the session. Intro movies are absent.</p><div id="keyboard"></div></section>
+</main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script>
+play({
+  "folder": "ZORRO",
+  "command": "ZORRO.EXE",
+  "cycles": 18000,
+  "archive": "game.zip",
+  "joystick": "none",
+  "files": [],
+  "blocked": [
+    "Up"
+  ],
+  "title": "Zorro",
+  "id": "zorro"
+})
+</script>
+
+</html>
