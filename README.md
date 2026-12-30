@@ -1,6 +1,6 @@
 # BitShelf
 
-A React and Vite launcher for six standalone DOS players. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
+A React and Vite launcher for six DOS games. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
 
 **Keep the repository and site private unless you have permission to distribute the included games.** Site visitors can download the games. A private Git repository alone does not control access to the site. For personal use, serve locally or put the host behind authentication.
 
@@ -45,6 +45,6 @@ Select a game to launch it. The top bar shows starting controls. Tap the fullscr
 ## Contents
 
 - Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled) and Krypton Egg (DOS).
-- Each game runs in its own iframe. Titus the Fox uses the shared player in public/player, which loads public/games/titus/game.json and the files it lists. The other games are standalone HTML files at public/games/<id>.html with the DOS runtime and game files embedded. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
-- Edit src/games.js for titles and startup hints. To replace a standalone game keep its ID, HTML filename, cover filename and #boot button. See public/games/README.md for games in the shared player. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
-- Emulator credits and GPL text are in public/player/LICENSE.txt and embedded in each standalone player. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.
+- Each game loads from public/games/<id>/index.html in its own iframe, next to its DOS files, poster and styles. All games share the emulator and touch controls in public/player. Each public/games/<id>.json file contains a cover image as a data URL. Only add trusted players because they run on the same origin as the app.
+- Edit src/games.js for titles and startup hints. To replace a game keep its ID, folder name, cover filename and #boot button. See public/games/README.md for the settings. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
+- Emulator credits and GPL text are in public/player/LICENSE.txt. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.

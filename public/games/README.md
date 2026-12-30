@@ -1,15 +1,15 @@
 # BitShelf games
 
-The matching `<id>.json` file holds each game's library cover. Keep it with the game when you update it.
+Each folder holds one DOS game. The matching `<id>.json` file holds its library cover. Keep them together when you update a game.
 
-## Standalone games
+- `index.html` has the game's buttons and help text, then calls `play()` with its DOS settings and the list of files to load. The options are described in `../player/player.js`.
+- `style.css` has the game's own look on top of `../player/player.css`. Krypton Egg has a different layout and does not use the shared styles.
+- `game.js` is only there when a game needs extra behaviour. Supaplex saves its player list and has arrows that clear a tile. Bumpy answers the display setup screens.
+- `poster.*` is shown before the game starts.
+- Everything else is a DOS file. Names must match the `files` list exactly, including case.
 
-Each HTML file contains a playable DOS game with its own copy of the emulator.
+Buttons send the JavaScript key code in `data-key`. The player fills in `#pad` and, if present, `#keyboard`.
 
-## Games in the shared player
+## Add a game
 
-`../player/player.html?game=<id>` runs the game in the `<id>` folder. The ID must be listed in `shared` in `src/games.js`. The folder holds
-
-- `game.json` with the title, help text, touch buttons and DOS settings. `folder` is the DOS directory, `command` starts the game, `cycles` sets the emulator speed and `files` lists every file to load. Button `key` values are JavaScript key codes.
-- `poster.png`, shown before the game starts.
-- The DOS files, with names matching `files` exactly, including case.
+Copy an existing folder, change its files and settings, add a cover JSON file and list the game in `src/games.js`.

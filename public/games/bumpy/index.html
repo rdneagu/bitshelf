@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bumpy’s Arcade Fantasy • MS-DOS</title>
+<link rel="stylesheet" href="../../player/player.css">
+<link rel="stylesheet" href="style.css">
+<main>
+<nav id="other" hidden>
+<button data-key="27">Esc</button><button data-key="80">Pause</button>
+<button id="sound">Mute</button><button id="full">Full screen</button>
+<button id="view" aria-label="Toggle game controls" aria-pressed="true">Hide</button><button id="settings" aria-expanded="false">More</button></nav>
+<div id="console"><div id="frame"><canvas tabindex="0" aria-label="Bumpy’s Arcade Fantasy DOS game"></canvas><img alt="Bumpy’s Arcade Fantasy" src="poster.png"></div>
+<div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
+
+<div id="actions"><button data-key="13">Enter</button><button data-key="32">Space</button></div></div></div>
+<div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Tap <strong>Space</strong> at the title screen.<br>Choose <strong>Play</strong> with Enter, then tap Space on the map to enter a stage.<br>Hold <strong>Space</strong> as you land to bounce higher.</p></div>
+<section id="more" hidden>
+<div class="row"><button id="reset">Restart</button><button id="close">Done</button></div>
+<label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
+<p>Select Password on the main menu, then use these keys.</p>
+<div id="keyboard"></div>
+<div class="row"><button data-key="8">Backspace</button><button data-key="46">Del</button><button data-key="32">Space</button><button data-key="13">Enter</button></div>
+<p>Display and sound setup</p><div class="row"><button data-key="113">F2</button><button data-key="114">F3</button><button data-key="116">F5</button><button data-key="117">F6</button><button data-key="118">F7</button><button data-key="119">F8</button></div>
+</section></main>
+<script src="../../player/js-dos.js"></script>
+<script src="../../player/wdosbox.js"></script>
+<script src="../../player/player.js"></script>
+<script src="game.js"></script>
+<script>
+play({title:'Bumpy’s Arcade Fantasy',folder:'BUMPY',command:'BUMPY.EXE',cycles:7000,
+ started:chooseDisplay,
+ files:[
+  "CHKLIST.CPS", "D6.PAV", "TITRE.VEC", "D9.BUM", "D5.BUM", "MONDE4.VEC", "D4.PAV", "MONDE9.VEC", "BUMPY.MID",
+  "D1.PAV", "LIMITS.COM", "QUELDISK", "D1.DEC", "MASKBUMP.VEC", "TECH'S", "DDFNT2.CAR", "FLT.BAK", "MONDE1.VEC",
+  "D2.PAV", "D8.BUM", "D9.PAV", "D4.DEC", "WORLD", "BIO-", "MONDE2.VEC", "D8.PAV", "D4.BUM", "FLECHE.BIN",
+  "D5.PAV", "BUMPY.EXE", "FLT.NFO", "D7.BUM", "MONDE6.VEC", "MONDE8.VEC", "RUNME.BAT", "D3.DEC", "BUMSPJEU.BIN",
+  "D3.PAV", "SCORE.VEC", "D6.DEC", "D6.BUM", "BUMPRESE.VEC", "D7.DEC", "D2.BUM", "D3.BUM", "D5.DEC",
+  "DESSFIN.VEC", "MONDE3.VEC", "D9.DEC", "D2.DEC", "D7.PAV", "D1.BUM", "BUMPY.BNK", "MONDE5.VEC", "INSTALL.BAT",
+  "MONDE7.VEC", "D8.DEC"
+ ]})
+</script>
+<!-- Game: Bumpy Arcade Fantasy. DOSBox and js-dos credits and GPL text are in player/LICENSE.txt. -->
+</html>

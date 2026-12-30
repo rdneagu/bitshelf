@@ -33,7 +33,7 @@ function Player({game}){
    <div className="toolbar"><button onClick={()=>setExit(true)}><ArrowLeft/> Library</button><strong>{game.name}</strong>
    <span>{game.help}</span>
    {document.fullscreenEnabled&&<button aria-label="Toggle fullscreen" onClick={()=>document.fullscreenElement?document.exitFullscreen():frame.current.requestFullscreen()}><Maximize/></button>}</div>
-   <iframe ref={frame} src={game.src} title={game.name} onLoad={start} allow="autoplay; fullscreen" allowFullScreen/>
+   <iframe ref={frame} src={'./games/'+game.id+'/index.html'} title={game.name} onLoad={start} allow="autoplay; fullscreen" allowFullScreen/>
    {exit&&<div className="shade"><div role="dialog" aria-modal="true"><h2>Leave {game.name}?</h2><p>Unsaved progress will be lost.</p><button autoFocus onClick={()=>{setExit(false);frame.current.focus()}}>Keep playing</button> <button className="primary" onClick={()=>history.state?.player?history.back():location.replace(location.href.split("#")[0])}>Leave game</button></div></div>}
  </div>
 }

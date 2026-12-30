@@ -1,56 +1,59 @@
-// Shared DOS player. player.html?game=<id> loads ../games/<id>/game.json and the files it lists.
+// Shared DOS player. Each game page provides the markup, loads this file and then calls play().
 const $=s=>document.querySelector(s), cv=$('canvas')
-const id=new URLSearchParams(location.search).get('game')||''
-const base='../games/'+id+'/'
+const wasmUrl=new URL('wdosbox.wasm',document.currentScript.src)
+
+const ARROWS=[[37,'Left'],[39,'Right'],[38,'Up'],[40,'Down']]
+$('#pad').innerHTML=ARROWS.map(([key,name])=>`<button data-key="${key}" aria-label="${name}"></button>`).join('')
+$('#keyboard')?.replaceWith(...['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>{
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML=[...keys].map(k=>`<button data-key="${k.charCodeAt(0)}">${k}</button>`).join('')
+ return row
+}))
 
 async function load(url){
  const r=await fetch(url)
  if(!r.ok)throw new Error(url+' returned '+r.status)
- return r
-}
-async function loadGame(){
- if(!/^[a-z0-9-]+$/.test(id))throw new Error('Unknown game')
- const game=await (await load(base+'game.json')).json()
- show(game)
- const files=await Promise.all(game.files.map(async name=>[name,await (await load(base+name)).arrayBuffer()]))
- return {game,files}
-}
-function show(game){
- if(failed)return
- document.title=game.title+' • MS-DOS'
- cv.setAttribute('aria-label',game.title+' DOS game')
- $('img').alt=game.title;$('img').src=base+'poster.png';$('img').hidden=booted
- $('h1').textContent=game.title;$('h2').textContent=game.subtitle
- // Help text may contain markup. game.json is part of this site.
- $('#help').innerHTML=game.help.map(p=>'<p>'+p+'</p>').join('')
- $('#keyboard-help').textContent=game.keyboardHelp
- $('#controls-help').textContent=game.controlsHelp
- for(const {label,key} of game.actions){
-  const b=document.createElement('button')
-  b.dataset.key=key;b.textContent=label
-  $('#actions').append(b);bind(b);bindKey(b)
- }
+ return r.arrayBuffer()
 }
 function fail(e){
- console.error(e);failed=true
- $('main').classList.remove('playing');$('#other').hidden=$('#panel').hidden=$('#more').hidden=true
+ console.error(e)
+ $('main').classList.remove('playing')
+ for(const el of document.querySelectorAll('#other,#panel,#more'))el.hidden=true
  $('#launch').hidden=false;$('#boot').textContent='Try again';$('#boot').onclick=()=>location.reload()
- $('#help').innerHTML='<p role="alert">This game could not be loaded. Check your connection and try again.</p>'
+ document.querySelectorAll('#launch p').forEach(p=>p.remove())
+ $('#launch').insertAdjacentHTML('beforeend','<p role="alert">This game could not be loaded. Check your connection and try again.</p>')
 }
-// The launcher clicks #boot as soon as the page loads, so run() waits for these downloads.
-let booted=false,failed=false
-const wasm=load('wdosbox.wasm').then(r=>r.arrayBuffer())
+const wasm=load(wasmUrl)
 exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)).then(r=>done(r.instance,r.module)).catch(fail);return {}}
+
+// title     used when asking to restart
+// folder    DOS directory for the files
+// command   starts the game
+// cycles    emulator speed
+// joystick  DOSBox joysticktype, 'auto' unless set
+// files     file names next to the game page
+// hold      shortest press in ms for a touch button, so the game does not miss quick taps
+// prepare   called with the file system and file contents before the files are written
+// started   called once DOSBox is running
+let game
+function play(options){
+ game={joystick:'auto',hold:()=>88,...options}
+ // Names such as TECH'S need escaping in a URL.
+ game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
+ game.data.catch(fail)
+}
 async function run(){
- const [{game,files}]=await Promise.all([ready,wasm])
- Dos(cv,{cycles:game.cycles,onprogress:()=>{},onerror:console.error}).ready((fs,main)=>{
-  for(const [name,data] of files)fs.createFile('/'+game.folder+'/'+name,data)
-  main(['-c','cd '+game.folder,'-c',game.command]).then(c=>{window.ci=c})
+ // The launcher clicks #boot as soon as the page loads, so the downloads may still be going.
+ const files=await game.data
+ Dos(cv,{cycles:game.cycles,joystick:game.joystick,onprogress:()=>{},onerror:console.error}).ready((fs,main)=>{
+  game.prepare?.(fs,files)
+  for(const name of game.files)fs.createFile('/'+game.folder+'/'+name,files[name])
+  main(['-c','cd '+game.folder,'-c',game.command]).then(c=>{window.ci=c;game.started?.()})
  })
 }
 let ac, gain, muted=false
 $('#boot').onclick=()=>{
- booted=true
  $('#launch').hidden=true; $('img').hidden=true; $('#panel').hidden=false
  $('main').classList.add('playing'); $('#other').hidden=false; cv.focus()
  try{
@@ -59,18 +62,20 @@ $('#boot').onclick=()=>{
  AudioNode.prototype.connect=function(dest,...rest){return connect.call(this,this.context===ac&&dest===ac.destination&&this!==gain?gain:dest,...rest)}
  window.AudioContext=function(){return ac}
  }catch(e){$('#sound').hidden=true}
- run().catch(fail)
+ run().catch(()=>{}) // play() reports failed downloads
 }
 $('#sound').onclick=()=>{muted=!muted;gain.gain.value=muted?0:1;$('#sound').textContent=muted?'Unmute':'Mute';cv.focus()}
-$('#reset').onclick=()=>{if(confirm('Restart '+$('h1').textContent+'? This ends the current game.')) location.reload();else cv.focus()}
+$('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the current game.')) location.reload();else cv.focus()}
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
 document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
 const extras=$('#more')
-$('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
-$('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
-$('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
-$('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
+if(extras){
+ $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
+ $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
+ $('#fade').oninput=e=>$('#panel').style.setProperty('--alpha',e.target.value/100)
+ $('#view').onclick=()=>{releaseAll();const off=$('#panel').hidden=!$('#panel').hidden;$('#view').setAttribute('aria-pressed',!off);$('#view').textContent=off?'Show':'Hide'}
+}
 cv.oncontextmenu=e=>e.preventDefault()
 let frozen=false,waiting=null
 // wdosbox.js calls this each time the emulator wakes from a sleep, which is what makes Pause work.
@@ -78,7 +83,7 @@ function resumeDos(wakeUp){
  if(frozen)waiting=wakeUp
  else wakeUp()
 }
-$('#pause').onclick=()=>{
+if($('#pause'))$('#pause').onclick=()=>{
  if(!window.ci)return
  releaseAll()
  frozen=!frozen
@@ -100,7 +105,7 @@ function change(id,b,immediate=false){
  if(old===b)return
  active.delete(id)
  if(old&&![...active.values()].includes(old)){
-  const delay=immediate?0:Math.max(0,(old.closest("#panel")?65:100)-performance.now()+started.get(old))
+  const delay=immediate?0:Math.max(0,game.hold(old)-performance.now()+started.get(old))
   if(delay)timers.set(old,setTimeout(()=>send(old,false),delay))
   else send(old,false)
  }
@@ -128,16 +133,16 @@ function bind(el){
  el.onpointerup=e=>change(e.pointerId)
  el.onpointercancel=el.onlostpointercapture=e=>change(e.pointerId,undefined,true)
 }
-function bindKey(b){b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}}
-document.querySelectorAll('#pad,nav [data-key],#more [data-key]').forEach(bind)
-document.querySelectorAll('[data-key]').forEach(bindKey)
+for(const b of document.querySelectorAll('[data-key]')){
+ if(!b.closest('#pad'))bind(b)
+ b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}
+}
+bind($('#pad'))
 function releaseAll(){
  active.clear();timers.forEach(clearTimeout)
  document.querySelectorAll('.held').forEach(b=>send(b,false))
 }
-window.addEventListener('resize',releaseAll)
-window.addEventListener('blur',releaseAll)
-document.addEventListener('visibilitychange',releaseAll)
-const ready=loadGame()
-ready.catch(fail)
-wasm.catch(fail)
+// Look up releaseAll on each event because a game may replace it.
+window.addEventListener('resize',()=>releaseAll())
+window.addEventListener('blur',()=>releaseAll())
+document.addEventListener('visibilitychange',()=>releaseAll())
