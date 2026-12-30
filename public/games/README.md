@@ -8,11 +8,15 @@ Each folder holds one DOS game. The matching `<id>.json` file holds its library 
 - `poster.*` is shown before the game starts.
 - Everything else is a DOS file. Names must match the `files` list exactly, including case.
 
-Buttons send the JavaScript key code in `data-key`. The player fills in `#pad` and, if present, `#keyboard`.
+## Shared and per-game buttons
+
+The player adds what every game has: Mute, Full screen, Hide, More, Restart, Done, the settings, and the keyboard and arrows in place of `#keyboard` and `#pad`. To change one of these for all games, edit `../player/player.js`.
+
+A page lists only what its own game needs: the action buttons, keys such as Esc or F1 in the button bar, and help text or extra keys in `#more`. These send the JavaScript key code in `data-key`. If the button bar is full, `data-more="sound full"` moves Mute and Full screen under More.
 
 ## Saves
 
-List the DOS files a game writes in `saves` and set `id` to the folder name. The player copies them to `localStorage` under `bitshelf-save-<id>`, as an object of file names and base64 contents, and puts them back on the next start. Add buttons with the IDs `export` and `import` to let players move their save.
+List the DOS files a game writes in `saves` and set `id` to the folder name. The player copies them to `localStorage` under `bitshelf-save-<id>`, as an object of file names and base64 contents, and puts them back on the next start. It also adds Export save and Import save under More.
 
 ## Add a game
 

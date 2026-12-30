@@ -4,12 +4,29 @@ const wasmUrl=new URL('wdosbox.wasm',document.currentScript.src)
 
 const ARROWS=[[37,'Left'],[39,'Right'],[38,'Up'],[40,'Down']]
 $('#pad').innerHTML=ARROWS.map(([key,name])=>`<button data-key="${key}" aria-label="${name}"></button>`).join('')
-$('#keyboard')?.replaceWith(...['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>{
- const row=document.createElement('div')
- row.className='row'
- row.innerHTML=[...keys].map(k=>`<button data-key="${k.charCodeAt(0)}">${k}</button>`).join('')
- return row
-}))
+
+// Buttons and settings that every game has. A page only lists the keys its own game needs.
+const extras=$('#more')
+const button=(id,text,more='')=>`<button id="${id}"${more}>${text}</button>`
+const keyRow=keys=>`<div class="row">${keys.map(([key,name])=>`<button data-key="${key}">${name}</button>`).join('')}</div>`
+const setting=(id,name,input)=>`<label>${name} <input id="${id}" ${input}></label>`
+const TOOLS=[['sound','Mute'],['full','Full screen']]
+const settings=short=>
+ setting('volume','Volume','type="range" min="0" max="100"')+
+ setting('size',short?'Controls':'Control size','type="range" min="60" max="150" step="5" aria-label="Control size"')+
+ setting('follow',short?'Follow':'Pad follows finger','type="checkbox" aria-label="Pad follows finger"')
+if(extras){
+ // data-more on the button bar names the tools that go under More because the bar is full.
+ const bar=$('#other'),moved=(bar.dataset.more??'').split(' ')
+ const tools=inMore=>TOOLS.filter(([id])=>moved.includes(id)===inMore).map(([id,text])=>button(id,text)).join('')
+ bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-label="Toggle game controls" aria-pressed="true"')+button('settings','More',' aria-expanded="false"'))
+ extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div>`+settings()+setting('fade','Control opacity','type="range" min="20" max="100" value="64"'))
+ $('#keyboard').outerHTML=['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
+  keyRow([[8,'Backspace'],[46,'Del'],[32,'Space'],[13,'Enter']])
+}else{
+ // Krypton Egg has no More panel, so everything goes in its button row.
+ $('.tools').insertAdjacentHTML('beforeend',TOOLS.map(([id,text])=>button(id,text)).join('')+button('reset','Restart')+settings(true))
+}
 
 async function load(url){
  const r=await fetch(url)
@@ -35,7 +52,7 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // files     file names next to the game page
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
-// saves     DOS files to keep in the browser between visits
+// saves     DOS files to keep in the browser between visits, adds Export save and Import save under More
 // stick     replaces the D-pad with a joystick: 'mouse' moves the DOS mouse at any angle and speed,
 //           'keys' presses the arrow keys in eight directions
 // started   called once DOSBox is running
@@ -43,6 +60,7 @@ let game
 function play(options){
  game={joystick:'auto',saves:[],hold:()=>88,...options}
  if(game.stick)useStick()
+ if(game.saves.length)addSaveButtons()
  // Names such as TECH'S need escaping in a URL.
  game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
  game.data.catch(fail)
@@ -122,7 +140,8 @@ async function importSaves(file){
  replacing=true // so the running game does not overwrite the import while the page closes
  location.reload()
 }
-if($('#export')){
+function addSaveButtons(){
+ $('#more .row').insertAdjacentHTML('afterend',`<div class="row">${button('export','Export save')}${button('import','Import save')}</div>`)
  const picker=document.createElement('input')
  picker.type='file';picker.accept='.json,application/json'
  picker.onchange=()=>{if(picker.files[0])importSaves(picker.files[0]);picker.value=''}
@@ -166,7 +185,6 @@ $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the curre
 if(!document.fullscreenEnabled)$('#full').hidden=true
 $('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
 document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
-const extras=$('#more')
 if(extras){
  $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
  $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}

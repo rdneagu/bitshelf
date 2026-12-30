@@ -5,23 +5,16 @@
 <link rel="stylesheet" href="../../player/player.css">
 <link rel="stylesheet" href="style.css">
 <main>
-<nav id="other" hidden><button data-key="112">F1</button><button data-key="113">F2</button><button data-key="114">F3</button><button data-key="115">F4</button><button data-key="116">F5</button><button data-key="117">F6</button><button data-key="118">F7</button><button data-key="119">F8</button><button data-key="120">F9</button><button data-key="121">F10</button>
-<button data-key="27">Esc</button><button data-key="80">Pause</button>
-<button id="view" aria-label="Toggle game controls" aria-pressed="true">Hide</button><button id="settings" aria-expanded="false">More</button></nav>
+<nav id="other" hidden data-more="sound full"><button data-key="112">F1</button><button data-key="113">F2</button><button data-key="114">F3</button><button data-key="115">F4</button><button data-key="116">F5</button><button data-key="117">F6</button><button data-key="118">F7</button><button data-key="119">F8</button><button data-key="120">F9</button><button data-key="121">F10</button>
+<button data-key="27">Esc</button><button data-key="80">Pause</button></nav>
 <div id="console"><div id="frame"><canvas tabindex="0" aria-label="Stone Age DOS game"></canvas><img alt="Stone Age" src="poster.png"></div>
 <div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
 
 <div id="actions"><button data-key="13">Enter</button><button data-key="32">Space</button></div></div></div>
 <div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Press Space to skip the intro.<br>At the menu, press F1 to play.</p></div>
 <section id="more" hidden>
-<div class="row"><button id="sound">Mute</button><button id="full">Full screen</button><button id="reset">Restart</button><button id="close">Done</button></div>
-<label>Volume <input type="range" min="0" max="100" id="volume"></label>
-<label>Control size <input type="range" min="60" max="150" step="5" id="size"></label>
-<label>Pad follows finger <input type="checkbox" id="follow"></label>
-<label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
 <p>F2 opens the magic word screen from the main menu.</p>
 <div id="keyboard"></div>
-<div class="row"><button data-key="8">Backspace</button><button data-key="46">Del</button><button data-key="32">Space</button><button data-key="13">Enter</button></div>
 </section></main>
 <script src="../../player/js-dos.js"></script>
 <script src="../../player/wdosbox.js"></script>
