@@ -215,7 +215,8 @@ function change(id,b,immediate=false){
 }
 function direction(e){
  const r=$('#pad').getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
- if(Math.hypot(x,y)<.12||Math.max(Math.abs(x),Math.abs(y))>.76)return
+ // No outer limit, so a finger that slides off the D-pad keeps steering until it lifts.
+ if(Math.hypot(x,y)<.12)return
  const code=Math.abs(x)>=Math.abs(y)?(x<0?37:39):(y<0?38:40)
  return $('#pad [data-key="'+code+'"]')
 }
