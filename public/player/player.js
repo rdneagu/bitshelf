@@ -36,10 +36,13 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
 // saves     DOS files to keep in the browser between visits
+// stick     replaces the D-pad with a joystick: 'mouse' moves the DOS mouse at any angle and speed,
+//           'keys' presses the arrow keys in eight directions
 // started   called once DOSBox is running
 let game
 function play(options){
  game={joystick:'auto',saves:[],hold:()=>88,...options}
+ if(game.stick)useStick()
  // Names such as TECH'S need escaping in a URL.
  game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
  game.data.catch(fail)
@@ -232,7 +235,60 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}
 }
 bind($('#pad'))
+function useStick(){
+ const pad=$('#pad'),thumb=document.createElement('div')
+ thumb.id='thumb'
+ pad.append(thumb);pad.classList.add('stick')
+ // mouse is a position on the game screen from 0 to 1, push is how far the stick is held from -1 to 1.
+ const mouse={x:.5,y:.5},push={x:0,y:0}
+ let finger=null,last=0
+ const limit=n=>Math.min(.99,Math.max(.01,n))
+ // Carry on from wherever a real mouse or a finger on the screen left off.
+ for(const type of ['pointerdown','pointermove'])cv.addEventListener(type,e=>{
+  const r=cv.getBoundingClientRect()
+  mouse.x=limit((e.clientX-r.left)/r.width);mouse.y=limit((e.clientY-r.top)/r.height)
+ })
+ function pressKeys(){
+  // Beyond 22.5 degrees from an axis, both directions are held.
+  const far=Math.hypot(push.x,push.y)
+  const key=(n,less,more)=>far>.25&&Math.abs(n)>far*.383?pad.querySelector('[data-key="'+(n<0?less:more)+'"]'):undefined
+  change('stick-x',key(push.x,37,39));change('stick-y',key(push.y,38,40))
+ }
+ function step(now){
+  if(finger===null)return
+  const time=Math.min(50,now-last)/1000,r=cv.getBoundingClientRect()
+  last=now
+  // Small pushes are slow for aiming. A full push crosses the screen in about half a second.
+  const speed=2*Math.hypot(push.x,push.y)**.8
+  if(speed){
+   mouse.x=limit(mouse.x+push.x*speed*time)
+   mouse.y=limit(mouse.y+push.y*speed*time*r.width/r.height)
+   cv.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+mouse.x*r.width,clientY:r.top+mouse.y*r.height,bubbles:true}))
+  }
+  requestAnimationFrame(step)
+ }
+ function move(e){
+  const r=pad.getBoundingClientRect(),reach=r.width*.36
+  const x=(e.clientX-r.left-r.width/2)/reach,y=(e.clientY-r.top-r.height/2)/reach
+  const far=Math.hypot(x,y),scale=far<.12?0:1/Math.max(1,far)
+  push.x=x*scale;push.y=y*scale
+  thumb.style.translate=push.x*36/.46+'% '+push.y*36/.46+'%'
+  if(game.stick==='keys')pressKeys()
+ }
+ centreStick=()=>{finger=null;push.x=push.y=0;pressKeys();thumb.style.translate='';pad.classList.remove('held')}
+ pad.onpointerdown=e=>{
+  e.preventDefault()
+  if(finger!==null)return
+  pad.setPointerCapture(e.pointerId)
+  finger=e.pointerId;last=performance.now();pad.classList.add('held')
+  move(e);if(game.stick==='mouse')requestAnimationFrame(step)
+ }
+ pad.onpointermove=e=>{if(e.pointerId===finger)move(e)}
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===finger)centreStick()}
+}
+let centreStick=()=>{}
 function releaseAll(){
+ centreStick()
  active.clear();timers.forEach(clearTimeout)
  document.querySelectorAll('.held').forEach(b=>send(b,false))
 }

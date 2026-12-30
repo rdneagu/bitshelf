@@ -22,7 +22,7 @@ button{border:1px solid #5a6056;background:linear-gradient(#383f38,#232c26);box-
 @media(orientation:portrait){
  #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}
  #panel{--diameter:var(--pad)}
- #panel #actions{left:12vw}
- #panel #pad{right:6vw}
+ #panel #actions{right:12vw}
+ #panel #pad{left:6vw}
  #panel>div{bottom:0}
 }

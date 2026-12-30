@@ -17,3 +17,7 @@ List the DOS files a game writes in `saves` and set `id` to the folder name. The
 ## Add a game
 
 Copy an existing folder, change its files and settings, add a cover JSON file and list the game in `src/games.js`.
+
+A game that can move at any angle can use a joystick in place of the D-pad. Load `../../player/stick.css` and set `stick` to `'mouse'` or `'keys'`, depending on what the game reads.
+
+The D-pad goes on the left and the action buttons on the right. Stack one or two action buttons, and place three or four in a cross.
