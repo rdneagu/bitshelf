@@ -26,7 +26,7 @@ nav #full{flex:1.5}
  nav{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px}
 }
 @media(orientation:portrait){
- #console{padding-bottom:calc(var(--pad) + 10px)}
+ #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}
  #panel{--diameter:var(--pad)}
  #panel #actions{left:12vw}
  #panel #pad{right:6vw}

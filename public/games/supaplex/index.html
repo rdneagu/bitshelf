@@ -17,7 +17,9 @@
 <div id="launch"><button id="boot">▶ &nbsp; Start game</button><p>Tap <strong>Space</strong> through the intro and again at the menu to play.<br><br>Tap an <strong>amber arrow on the left</strong> to clear a tile without moving. The blue arrows on the right move Murphy.</p></div>
 <section id="more" hidden>
 <div class="row"><button id="sound">Mute</button><button id="reset">Restart</button><button id="close">Done</button></div>
+<div class="row"><button id="export">Export save</button><button id="import">Import save</button></div>
 <div class="row"><button data-key="112">F1</button><button data-key="113">F2</button><button data-key="114">F3</button><button data-key="115">F4</button><button data-key="116">F5</button><button data-key="117">F6</button><button data-key="118">F7</button><button data-key="119">F8</button><button data-key="120">F9</button><button data-key="121">F10</button></div><p>F1–F10 play demos from the main menu.</p><label>Volume <input type="range" min="0" max="100" id="volume"></label>
+<label>Control size <input type="range" min="60" max="150" step="5" id="size"></label>
 <label>Control opacity <input type="range" min="20" max="100" value="64" id="fade"></label>
 <p>Tap an amber arrow to clear once. Hold Space alone to drop a red disk. Hold Disks to see how many you have. Enter toggles the status panel.</p>
 <div id="keyboard"></div>
@@ -28,8 +30,8 @@
 <script src="../../player/player.js"></script>
 <script src="game.js"></script>
 <script>
-play({title:'Supaplex',folder:'SUPA',command:'SPFIX63.EXE',cycles:15000,
- prepare:restorePlayers,
+play({id:'supaplex',title:'Supaplex',folder:'SUPA',command:'SPFIX63.EXE',cycles:15000,
+ saves:['PLAYER.LST','HALLFAME.LST','SAVEGAME.SAV'],
  files:[
   "SPFIX63.EXE", "DEMO7.BIN", "DEMO0.BIN", "TITLE.DAT", "README.TXT", "FIXED.DAT", "LEVELS.DAT", "DEMO2.BIN",
   "CHARS6.DAT", "CONTROLS.DAT", "DEMO4.BIN", "TITLE2.DAT", "SUPAPLEX.CFG", "PLAYER.LST", "DEMO6.BIN",

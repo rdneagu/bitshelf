@@ -34,11 +34,12 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // joystick  DOSBox joysticktype, 'auto' unless set
 // files     file names next to the game page
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
-// prepare   called with the file system and file contents before the files are written
+// id        folder name, used to store saves
+// saves     DOS files to keep in the browser between visits
 // started   called once DOSBox is running
 let game
 function play(options){
- game={joystick:'auto',hold:()=>88,...options}
+ game={joystick:'auto',saves:[],hold:()=>88,...options}
  // Names such as TECH'S need escaping in a URL.
  game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
  game.data.catch(fail)
@@ -46,12 +47,86 @@ function play(options){
 async function run(){
  // The launcher clicks #boot as soon as the page loads, so the downloads may still be going.
  const files=await game.data
+ restoreSaves(files)
  Dos(cv,{cycles:game.cycles,joystick:game.joystick,onprogress:()=>{},onerror:console.error}).ready((fs,main)=>{
-  game.prepare?.(fs,files)
-  for(const name of game.files)fs.createFile('/'+game.folder+'/'+name,files[name])
+  for(const [name,data] of Object.entries(files))fs.createFile('/'+game.folder+'/'+name,data)
+  if(game.saves.length)watchSaves(fs.fs)
   main(['-c','cd '+game.folder,'-c',game.command]).then(c=>{window.ci=c;game.started?.()})
  })
 }
+
+// Saves are kept in localStorage as {file name: base64}, copied from the DOS files while the game runs.
+const encode=data=>btoa(Array.from(data,x=>String.fromCharCode(x)).join(''))
+const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0))
+let saved={},replacing=false,keepSaves=()=>{}
+const saveKey=()=>'bitshelf-save-'+game.id
+function restoreSaves(files){
+ let stored={}
+ try{stored=JSON.parse(localStorage.getItem(saveKey()))||{}}catch{}
+ for(const name of game.saves){
+  try{
+   const data=decode(stored[name]??'')
+   // A file that comes with the game always keeps its size, so anything else is damaged.
+   if(data.length&&(!files[name]||files[name].length===data.length))files[name]=data
+  }catch{}
+  if(files[name])saved[name]=encode(files[name])
+ }
+}
+function watchSaves(dos){
+ const last={}
+ keepSaves=leaving=>{
+  if(replacing)return
+  let changed=false
+  for(const name of game.saves){
+   let data
+   try{data=encode(dos.readFile('/'+game.folder+'/'+name))}catch{continue}
+   // Wait until two reads match in case the game is halfway through writing.
+   const settled=data===last[name]||(leaving&&data.length>=(saved[name]??'').length)
+   last[name]=data
+   if(!data||!settled||data===saved[name])continue
+   saved[name]=data;changed=true
+  }
+  if(changed)try{localStorage.setItem(saveKey(),JSON.stringify(saved))}catch(e){console.error(e)}
+ }
+ setInterval(keepSaves,1000)
+ window.addEventListener('pagehide',()=>keepSaves(true))
+ document.addEventListener('visibilitychange',()=>keepSaves(true))
+}
+function exportSaves(){
+ keepSaves(true)
+ if(!Object.keys(saved).length)return alert('There is nothing to export yet.')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'bitshelf-save',version:1,game:game.id,files:saved},null,1)],{type:'application/json'}))
+ a.download='bitshelf-'+game.id+'-'+new Date().toLocaleDateString('sv')+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+async function importSaves(file){
+ const files={}
+ try{
+  if(file.size>1e6)throw new Error('File is too large')
+  const save=JSON.parse(await file.text())
+  if(save.type!=='bitshelf-save'||save.version!==1)throw new Error('Not a save file')
+  if(save.game!==game.id)return alert('This save is for a different game.')
+  for(const name of game.saves)if(save.files[name]){
+   if(!decode(save.files[name]).length)throw new Error(name+' is empty')
+   files[name]=save.files[name]
+  }
+  if(!Object.keys(files).length)throw new Error('No saves in file')
+ }catch(e){console.error(e);return alert('This is not a valid BitShelf save file.')}
+ if(!confirm('Replace your '+game.title+' save with this file? The game will restart.'))return
+ try{localStorage.setItem(saveKey(),JSON.stringify(files))}catch{return alert('This browser is not allowing saves to be stored.')}
+ replacing=true // so the running game does not overwrite the import while the page closes
+ location.reload()
+}
+if($('#export')){
+ const picker=document.createElement('input')
+ picker.type='file';picker.accept='.json,application/json'
+ picker.onchange=()=>{if(picker.files[0])importSaves(picker.files[0]);picker.value=''}
+ $('#export').onclick=exportSaves
+ $('#import').onclick=()=>picker.click()
+}
+
 let ac, gain, muted=false
 const volume=$('#volume')
 try{volume.value=localStorage.getItem('bitshelf-volume')??100}catch{volume.value=100}
@@ -62,6 +137,14 @@ function setGain(){
 }
 volume.oninput=()=>{muted=false;setGain();try{localStorage.setItem('bitshelf-volume',volume.value)}catch{}}
 volume.onpointerup=()=>cv.focus()
+
+const size=$('#size')
+try{size.value=localStorage.getItem('bitshelf-control-size')??100}catch{size.value=100}
+const setSize=()=>$('main').style.setProperty('--size',size.value/100)
+setSize()
+size.oninput=()=>{setSize();extras?.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
+size.onpointerup=size.onpointercancel=size.onblur=()=>extras?.classList.remove('sizing')
+
 // DOSBox handles keys on the whole page, which would block the arrow keys on a slider.
 for(const slider of document.querySelectorAll('input[type=range]'))slider.onkeydown=slider.onkeyup=e=>e.stopPropagation()
 $('#boot').onclick=()=>{

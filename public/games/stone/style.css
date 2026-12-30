@@ -20,7 +20,7 @@ button{border:1px solid #5a6056;background:linear-gradient(#383f38,#232c26);box-
  nav button{font-size:11px}
 }
 @media(orientation:portrait){
- #console{padding-bottom:calc(var(--pad) + 10px)}
+ #console{padding-bottom:calc(var(--pad)*var(--size) + 10px)}
  #panel{--diameter:var(--pad)}
  #panel #actions{left:12vw}
  #panel #pad{right:6vw}

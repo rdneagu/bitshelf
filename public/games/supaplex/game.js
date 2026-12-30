@@ -1,20 +1,9 @@
-// Keep the player list between visits. Supaplex stores it in PLAYER.LST.
-const PLAYERS='supaplex-v63-players'
-function restorePlayers(fs,files){
- try{const saved=localStorage.getItem(PLAYERS);if(saved&&saved.length===3416){const data=Uint8Array.from(atob(saved),c=>c.charCodeAt(0));if(data.length===2560)files['PLAYER.LST']=data}}catch{}
- function keepPlayers(){
-  try{
-   const data=fs.fs.readFile('/SUPA/PLAYER.LST')
-   if(data.length===2560){
-    const encoded=btoa(String.fromCharCode(...data))
-    if(localStorage.getItem(PLAYERS)!==encoded)localStorage.setItem(PLAYERS,encoded)
-   }
-  }catch{}
- }
- setInterval(keepPlayers,2000)
- window.addEventListener('pagehide',keepPlayers)
- document.addEventListener('visibilitychange',keepPlayers)
-}
+// Earlier versions stored only the player list, under a different key.
+try{
+ const old=localStorage.getItem('supaplex-v63-players'),key='bitshelf-save-supaplex'
+ if(old&&!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({'PLAYER.LST':old}))
+ localStorage.removeItem('supaplex-v63-players')
+}catch{}
 
 // Amber arrows press Space with a direction to clear a tile without moving.
 let clearing=false,clearTimer,autoKey=0
