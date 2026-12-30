@@ -1,0 +1,50 @@
+# BitShelf
+
+A React and Vite launcher for six standalone DOS players. Source, cover art, fonts and game data are in this repository. No API, accounts, CDN or file imports are needed.
+
+**Keep the repository and site private unless you have permission to distribute the included games.** Site visitors can download the games. A private Git repository alone does not control access to the site. For personal use, serve locally or put the host behind authentication.
+
+## Run locally
+
+Use Node.js 24 with npm. In the folder containing package.json run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. For a production build use `npm run build` then `npm run preview`. Serve the contents of dist through a static HTTP server. Relative paths work at the site root and under a repository subdirectory. Opening index.html with file:// will not work.
+
+## Self-host with Docker
+
+```sh
+docker build -t bitshelf .
+docker run --rm -p 127.0.0.1:8080:80 bitshelf
+```
+
+Visit http://localhost:8080/ on that computer. For remote access use a private network or an authenticated reverse proxy.
+
+## GitHub
+
+Create an empty private repository. Extract this source ZIP and run these commands in its root, replacing the placeholder URL.
+
+```sh
+git init -b main
+git add .
+git commit -m "Add BitShelf arcade"
+git remote add origin https://github.com/YOUR-USER/YOUR-REPO.git
+git push -u origin main
+```
+
+For optional Pages hosting, check the site's visibility and your distribution permissions first. In Settings → Pages select GitHub Actions as the source. In Actions → Deploy BitShelf select Run workflow on main. Repeat to deploy later updates. The workflow only runs manually. No GitHub token is needed by the browser.
+
+## Play
+
+Select a game to launch it. The top bar shows starting controls. Tap the fullscreen icon to give the game the whole display. Use Library to leave. If phone audio is suspended tap a game control. Favourites and recent titles are stored in that browser. Leaving closes the emulator and loses unsaved progress. Use in-game passwords where supported.
+
+## Contents
+
+- Titus the Fox (second upload with 16 level files), Supaplex, Bumpy’s Arcade Fantasy, Stone Age, Volfied (joystick detection disabled) and Krypton Egg (DOS).
+- Each game loads directly from public/games/<id>.html in its own iframe. Each matching JSON file contains its cover image as a data URL. The HTML embeds the DOS runtime and game files. Only add trusted players because they run on the same origin as the app.
+- Edit src/games.js for titles and startup hints. To replace a game keep its ID, HTML filename, cover filename and #boot button. The game list and artwork are local. An internet connection is needed for initial npm installation unless dependencies are cached.
+- Emulator credits and GPL text are embedded in each player. See https://github.com/caiiiycuk/js-dos for js-dos 6.22.60. Font, React and icon notices are in public/THIRD-PARTY.txt. Game rights remain with the respective owners.
