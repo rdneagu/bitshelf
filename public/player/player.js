@@ -17,7 +17,7 @@ bar.insertAdjacentHTML('beforeend',tools(false)+button('view','Hide',' aria-labe
 extras.insertAdjacentHTML('afterbegin',`<div class="row">${tools(true)}${button('reset','Restart')}${button('close','Done')}</div><div class="settings">`+
  setting('Volume','id="volume" type="range" min="0" max="100"')+
  setting('Control size','id="size" type="range" min="60" max="150" step="5"')+
- setting('Pad follows finger','id="follow" type="checkbox"')+
+ '<div class="toggles">'+setting('Joystick','id="joystick" type="checkbox"')+setting('Pad follows finger','id="follow" type="checkbox"')+'</div>'+
  setting('Control opacity','id="fade" type="range" min="20" max="100"')+'</div>')
 $('#keyboard').outerHTML=keyRow([[27,'Esc'],...Array.from({length:12},(_,i)=>[112+i,'F'+(i+1)])],'function')+
  ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
@@ -48,13 +48,14 @@ exports.instantiateWasm=(imp,done)=>{wasm.then(b=>WebAssembly.instantiate(b,imp)
 // hold      shortest press in ms for a touch button, so the game does not miss quick taps
 // id        folder name, used to store saves
 // saves     DOS files to keep in the browser between visits, adds Export save and Import save under More
-// stick     replaces the D-pad with a joystick: 'mouse' moves the DOS mouse at any angle and speed,
-//           'keys' presses the arrow keys in eight directions
+// stick     set to 'mouse' if the joystick should move the DOS mouse, at any angle and speed,
+//           instead of pressing one arrow key at a time like the D-pad
+// blocked   directions to leave out of the D-pad and joystick, such as ['Up']
 // started   called once DOSBox is running
 let game
 function play(options){
- game={joystick:'auto',saves:[],hold:()=>88,...options}
- if(game.stick)useStick()
+ game={joystick:'auto',saves:[],blocked:[],hold:()=>88,...options}
+ for(const name of game.blocked)$('#pad [aria-label="'+name+'"]').hidden=true
  if(game.saves.length)addSaveButtons()
  // Names such as TECH'S need escaping in a URL.
  game.data=Promise.all([wasm,...game.files.map(name=>load(encodeURIComponent(name)))]).then(([,...data])=>Object.fromEntries(game.files.map((name,i)=>[name,new Uint8Array(data[i])])))
@@ -178,8 +179,13 @@ $('#boot').onclick=()=>{
 $('#sound').onclick=()=>{muted=!muted;setGain();cv.focus()}
 $('#reset').onclick=()=>{if(confirm('Restart '+game.title+'? This ends the current game.')) location.reload();else cv.focus()}
 if(!document.fullscreenEnabled)$('#full').hidden=true
-$('#full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('main').requestFullscreen();cv.focus()}
-document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Exit full':'Full screen'
+// The launcher can also make the game full screen. Only its document knows about both, so ask that one.
+const page=window.parent.document
+const showFull=()=>$('#full').textContent=page.fullscreenElement?'Exit full':'Full screen'
+$('#full').onclick=()=>{(page.fullscreenElement?page.exitFullscreen():$('main').requestFullscreen())?.catch(console.error);cv.focus()}
+page.addEventListener('fullscreenchange',showFull)
+window.addEventListener('pagehide',()=>page.removeEventListener('fullscreenchange',showFull))
+showFull()
 $('#settings').onclick=()=>{releaseAll();extras.hidden=!extras.hidden;$('#settings').setAttribute('aria-expanded',!extras.hidden)}
 $('#close').onclick=()=>{extras.hidden=true;$('#settings').setAttribute('aria-expanded','false');cv.focus()}
 $('#fade').value=getComputedStyle($('#panel')).getPropertyValue('--alpha')*100
@@ -226,11 +232,15 @@ function change(id,b,immediate=false){
  }
 }
 function direction(e){
+ if(movesMouse())return
  const r=$('#pad').getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
  // No outer limit, so a finger that slides off the D-pad keeps steering until it lifts.
  if(Math.hypot(x,y)<.12)return
- const code=Math.abs(x)>=Math.abs(y)?(x<0?37:39):(y<0?38:40)
- return $('#pad [data-key="'+code+'"]')
+ const across=[x<0?'Left':'Right',Math.abs(x)],along=[y<0?'Up':'Down',Math.abs(y)]
+ const [main,other]=across[1]>=along[1]?[across,along]:[along,across]
+ // Slanting into a blocked direction keeps the other one pressed.
+ const name=!game.blocked.includes(main[0])?main[0]:other[1]>main[1]*.4&&!game.blocked.includes(other[0])?other[0]:null
+ return name?$('#pad [aria-label="'+name+'"]'):undefined
 }
 function bind(el){
  const pad=el.id==='pad'
@@ -254,58 +264,61 @@ for(const b of document.querySelectorAll('[data-key]')){
  b.onclick=e=>{if(!e.detail&&window.ci)ci.simulateKeyPress(+b.dataset.key)}
 }
 bind($('#pad'))
-function useStick(){
- const pad=$('#pad'),thumb=document.createElement('div')
- thumb.id='thumb'
- pad.append(thumb);pad.classList.add('stick')
- // mouse is a position on the game screen from 0 to 1, push is how far the stick is held from -1 to 1.
- const mouse={x:.5,y:.5},push={x:0,y:0}
- let finger=null,last=0
- const limit=n=>Math.min(.99,Math.max(.01,n))
- // Carry on from wherever a real mouse or a finger on the screen left off.
- for(const type of ['pointerdown','pointermove'])cv.addEventListener(type,e=>{
-  const r=cv.getBoundingClientRect()
-  mouse.x=limit((e.clientX-r.left)/r.width);mouse.y=limit((e.clientY-r.top)/r.height)
- })
- function pressKeys(){
-  // Beyond 22.5 degrees from an axis, both directions are held.
-  const far=Math.hypot(push.x,push.y)
-  const key=(n,less,more)=>far>.25&&Math.abs(n)>far*.383?pad.querySelector('[data-key="'+(n<0?less:more)+'"]'):undefined
-  change('stick-x',key(push.x,37,39));change('stick-y',key(push.y,38,40))
- }
- function step(now){
-  if(finger===null)return
-  const time=Math.min(50,now-last)/1000,r=cv.getBoundingClientRect()
-  last=now
-  // Small pushes are slow for aiming. A full push crosses the screen in about half a second.
-  const speed=2*Math.hypot(push.x,push.y)**.8
-  if(speed){
-   mouse.x=limit(mouse.x+push.x*speed*time)
-   mouse.y=limit(mouse.y+push.y*speed*time*r.width/r.height)
-   cv.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+mouse.x*r.width,clientY:r.top+mouse.y*r.height,bubbles:true}))
-  }
-  requestAnimationFrame(step)
- }
- function move(e){
-  const r=pad.getBoundingClientRect(),reach=r.width*.36
-  const x=(e.clientX-r.left-r.width/2)/reach,y=(e.clientY-r.top-r.height/2)/reach
-  const far=Math.hypot(x,y),scale=far<.12?0:1/Math.max(1,far)
-  push.x=x*scale;push.y=y*scale
-  thumb.style.translate=push.x*36/.46+'% '+push.y*36/.46+'%'
-  if(game.stick==='keys')pressKeys()
- }
- centreStick=()=>{finger=null;push.x=push.y=0;pressKeys();thumb.style.translate='';pad.classList.remove('held')}
- pad.onpointerdown=e=>{
-  e.preventDefault()
-  if(finger!==null)return
-  pad.setPointerCapture(e.pointerId)
-  finger=e.pointerId;last=performance.now();pad.classList.add('held')
-  move(e);if(game.stick==='mouse')requestAnimationFrame(step)
- }
- pad.onpointermove=e=>{if(e.pointerId===finger)move(e)}
- pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===finger)centreStick()}
+
+// The joystick is drawn over the D-pad, which still presses the arrow keys unless the game wants the mouse.
+const stick=$('#joystick'),thumb=document.createElement('div')
+thumb.id='thumb'
+$('#pad').append(thumb)
+const movesMouse=()=>stick.checked&&game.stick==='mouse'
+function showStick(){
+ $('#pad').classList.toggle('stick',stick.checked)
+ $('#pad').setAttribute('aria-label',stick.checked?'Joystick':'D-pad')
 }
-let centreStick=()=>{}
+try{stick.checked=localStorage.getItem('bitshelf-joystick')!=='0'}catch{stick.checked=true}
+showStick()
+stick.onchange=()=>{releaseAll();showStick();try{localStorage.setItem('bitshelf-joystick',stick.checked?'1':'0')}catch{};cv.focus()}
+
+// mouse is a position on the game screen from 0 to 1, push is how far the stick is held from -1 to 1.
+const mouse={x:.5,y:.5},push={x:0,y:0}
+let finger=null,last=0
+const limit=n=>Math.min(.99,Math.max(.01,n))
+// Carry on from wherever a real mouse or a finger on the screen left off.
+for(const type of ['pointerdown','pointermove'])cv.addEventListener(type,e=>{
+ const r=cv.getBoundingClientRect()
+ mouse.x=limit((e.clientX-r.left)/r.width);mouse.y=limit((e.clientY-r.top)/r.height)
+})
+function moveMouse(now){
+ if(finger===null)return
+ const time=Math.min(50,now-last)/1000,r=cv.getBoundingClientRect()
+ last=now
+ // Small pushes are slow for aiming. A full push crosses the screen in about half a second.
+ const speed=2*Math.hypot(push.x,push.y)**.8
+ if(speed){
+  mouse.x=limit(mouse.x+push.x*speed*time)
+  mouse.y=limit(mouse.y+push.y*speed*time*r.width/r.height)
+  cv.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+mouse.x*r.width,clientY:r.top+mouse.y*r.height,bubbles:true}))
+ }
+ requestAnimationFrame(moveMouse)
+}
+function pushStick(e){
+ const r=$('#pad').getBoundingClientRect(),reach=r.width*.36
+ const x=(e.clientX-r.left-r.width/2)/reach,y=(e.clientY-r.top-r.height/2)/reach
+ const far=Math.hypot(x,y),scale=far<.12?0:1/Math.max(1,far)
+ push.x=x*scale;push.y=y*scale
+ if(game.blocked.includes(push.x<0?'Left':'Right'))push.x=0
+ if(game.blocked.includes(push.y<0?'Up':'Down'))push.y=0
+ // The thumb is 34% of the pad, and its translate is relative to its own size.
+ thumb.style.translate=push.x*36/.34+'% '+push.y*36/.34+'%'
+}
+function centreStick(){finger=null;push.x=push.y=0;thumb.style.translate='';$('#pad').classList.remove('held')}
+$('#pad').addEventListener('pointerdown',e=>{
+ if(!stick.checked||finger!==null)return
+ finger=e.pointerId;last=performance.now();$('#pad').classList.add('held')
+ pushStick(e)
+ if(movesMouse())requestAnimationFrame(moveMouse)
+})
+$('#pad').addEventListener('pointermove',e=>{if(e.pointerId===finger)pushStick(e)})
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('#pad').addEventListener(type,e=>{if(e.pointerId===finger)centreStick()})
 
 // With "Pad follows finger" on, the pad trails a finger that slides past its edge and goes back when it lifts.
 // It moves straight towards the finger, so the direction being pressed does not change.

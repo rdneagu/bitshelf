@@ -7,7 +7,8 @@
 .row #close{background:#e1bb73;color:#111}
 #more label{display:flex;align-items:center;justify-content:center;font-size:13px;gap:12px;margin:8px 0}
 #more input{accent-color:#ffc571;width:46%}
-#more #follow{width:22px;height:22px;margin:0}
+#more [type=checkbox]{width:22px;height:22px;margin:0}
+.toggles{display:flex;justify-content:center;gap:24px}
 /* Esc and F1 to F12: two rows on a narrow screen, one on a wide one. */
 .function{flex-wrap:wrap}
 .function button{flex:1 0 12%}
@@ -26,6 +27,7 @@
 /* Buttons stay on top when the D-pad follows a finger. */
 #actions,#clearPad{z-index:1}
 /* Joystick, moved by player.js. */
-#pad.stick button{display:none}
-#thumb{position:absolute;inset:27%;border-radius:50%;border:1px solid #9dc2ee;background:radial-gradient(circle at 36% 28%,#8fb0dc,#45608c 45%,#26375a);box-shadow:inset 0 2px 1px #ffffff55,0 6px 14px #000a;pointer-events:none}
-#pad.held #thumb{filter:brightness(1.25)}
+#pad.stick button,#pad:not(.stick) #thumb{display:none}
+#pad.stick:before{content:""}
+#thumb{position:absolute;inset:33%;border-radius:50%;border:1px solid #ffffff8c;background:radial-gradient(circle at 36% 28%,#ffffff70,#ffffff00 48%,#00000070) var(--stick);box-shadow:inset 0 2px 1px #ffffff55,0 6px 14px #000a;pointer-events:none}
+#pad.stick.held #thumb{filter:brightness(1.25)}

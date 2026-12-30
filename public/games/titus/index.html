@@ -12,7 +12,7 @@
 <div id="panel" hidden><div id="pad" role="group" aria-label="D-pad"></div>
 
 <div id="actions"><button data-key="38">Jump</button><button data-key="32">Space</button></div></div></div>
-<div id="launch"><h1>Titus the Fox</h1><h2>To Marrakech and Back</h2><button id="boot">Play game</button><p>Tap <strong>Space</strong> through the intro. Choose <strong>Start</strong> with <strong>Enter</strong>.</p><p>Use the D-pad to move, <strong>Jump</strong> to leap and <strong>Space</strong> to interact.</p></div>
+<div id="launch"><h1>Titus the Fox</h1><h2>To Marrakech and Back</h2><button id="boot">Play game</button><p>Tap <strong>Space</strong> through the intro. Choose <strong>Start</strong> with <strong>Enter</strong>.</p><p>Use the joystick to move, <strong>Jump</strong> to leap and <strong>Space</strong> to interact.</p></div>
 <section id="more" hidden>
 <p>Select Password in the game menu, then use these keys.</p>
 <div id="keyboard"></div>
@@ -22,7 +22,7 @@
 <script src="../../player/wdosbox.js"></script>
 <script src="../../player/player.js"></script>
 <script>
-play({title:'Titus the Fox',folder:'FOX',command:'FOX.COM',cycles:6000,joystick:'none',
+play({title:'Titus the Fox',folder:'FOX',command:'FOX.COM',cycles:6000,joystick:'none',blocked:['Up'],
  hold:b=>b.closest('#panel')?65:100,
  files:[
   "LEVEL4.SQZ", "SPREXP.SQZ", "LEVEL8.SQZ", "LEVELE.SQZ", "LEVEL2.SQZ", "LEVEL5.SQZ", "LEVEL7.SQZ",
