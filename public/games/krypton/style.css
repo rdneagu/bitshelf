@@ -20,11 +20,12 @@ button:focus-visible{outline:2px solid #ffdf91}
 p{color:#c2cce4;font-size:14px;margin:12px 0 0;text-align:center}
 [hidden]{display:none!important}
 main:fullscreen{background:#070b17;display:grid;place-content:center;width:100%;padding:0}
-main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:clamp(10px,4vw,42px);--game:min(96vw,860px,calc((100dvh - var(--pad) - 160px)*1.3333))}
+main{--size:1;--fit:var(--size)}
+main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:clamp(10px,4vw,42px);--game:min(96vw,860px,calc((100dvh - var(--pad)*var(--fit) - 160px)*1.3333))}
 .playing header,.playing #frame,.tools{width:var(--game);margin-inline:auto}
 .playing header{padding-top:12px}
 #console{position:relative;isolation:isolate}
-.playing #console{width:100vw;padding-bottom:calc(var(--pad) + 26px)}
+.playing #console{width:100vw;padding-bottom:calc(var(--pad)*var(--fit) + 26px)}
 #panel{position:absolute;inset:0;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 var(--edge) 8px}
 #panel>div{width:var(--pad);height:var(--pad);position:relative;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #panel button{position:absolute;padding:0;min-height:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 2px 1px #ffffff33,0 4px 0 #080f20,0 5px 12px #0008}
@@ -60,4 +61,13 @@ main.playing{width:100%;padding:0 0 12px;--pad:clamp(132px,38vw,190px);--edge:cl
  #launch{margin-top:0}
  main.playing{padding:0;--game:min(calc(100vw - 2 * (var(--pad) + var(--edge)) - 12px),calc((100dvh - 60px)*1.3333))}
 }
-@media(orientation:portrait) and (max-height:660px){.playing header,#hint{display:none}main.playing{--game:min(95vw,calc((100dvh - var(--pad) - 90px)*1.3333))}}
+@media(orientation:portrait) and (max-height:660px){.playing header,#hint{display:none}main.playing{--game:min(95vw,calc((100dvh - var(--pad)*var(--fit) - 90px)*1.3333))}}
+/* --size comes from the Control size slider. Controls grow inwards from the screen edges. */
+#panel>div{scale:var(--fit)}
+#pad{transform-origin:0 100%}
+#actions{transform-origin:100% 100%}
+@media(orientation:portrait) and (max-width:640px){main{--fit:min(var(--size),1.15)}}
+@media(orientation:landscape) and (max-width:800px){
+ .tools label{flex-direction:column;gap:2px;font-size:11px}
+ .tools input{width:68px;margin:0}
+}

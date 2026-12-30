@@ -33,7 +33,7 @@ nav button{font-size:clamp(11px,1.7vw,15px)}
 @media(orientation:portrait){
  main{--bar:90px}
  nav{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;width:min(100%,620px)}
- #console{padding-bottom:calc(var(--pad) + 12px)}
+ #console{padding-bottom:calc(var(--pad)*var(--size) + 12px)}
  #panel{--move:var(--pad);--mini:calc(var(--pad)*.89);--offset:3vw}
  #panel #actions{left:calc((100vw - var(--action) - var(--move) + var(--mini))/2)}
  #panel #pad,#panel #actions{bottom:0}
@@ -45,4 +45,20 @@ nav button{font-size:clamp(11px,1.7vw,15px)}
  #panel{--action:max(44px,calc(var(--move)*.42))}
  #panel #clearPad{left:calc(var(--offset) + (var(--move) - var(--mini))/2)}
  #panel #pad{bottom:4%}
+}
+#panel #clearPad{transform-origin:0 100%}
+/* Three groups share the width in portrait, so they can only grow a little on a phone. */
+@media(orientation:portrait) and (max-width:680px){
+ .playing #console,.playing #panel{--fit:min(var(--size),1.15)}
+ .playing{--game:min(100vw,calc((var(--available) - var(--bar) - var(--pad)*min(var(--size),1.15) - 20px)*1.6))}
+ #console{padding-bottom:calc(var(--pad)*var(--fit) + 12px)}
+ #panel>div{scale:var(--fit)}
+ #panel #actions{transform-origin:50% 100%;scale:min(var(--size),1.1)}
+}
+/* In landscape the clear arrows sit above Enter and Space, so those move together to make room. */
+@media(orientation:landscape){
+ #panel{--fit:min(var(--size),1.15)}
+ #panel #clearPad{scale:var(--fit)}
+ #panel #actions{scale:min(var(--size),1);height:calc(var(--move)*(1 - .6*(max(var(--fit),1) - 1)))}
+ #panel #clearPad{bottom:calc(3% + var(--move)*(1 - .6*(max(var(--fit),1) - 1)) + 9px)}
 }

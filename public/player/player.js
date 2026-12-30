@@ -137,6 +137,14 @@ function setGain(){
 }
 volume.oninput=()=>{muted=false;setGain();try{localStorage.setItem('bitshelf-volume',volume.value)}catch{}}
 volume.onpointerup=()=>cv.focus()
+
+const size=$('#size')
+try{size.value=localStorage.getItem('bitshelf-control-size')??100}catch{size.value=100}
+const setSize=()=>$('main').style.setProperty('--size',size.value/100)
+setSize()
+size.oninput=()=>{setSize();extras?.classList.add('sizing');try{localStorage.setItem('bitshelf-control-size',size.value)}catch{}}
+size.onpointerup=size.onpointercancel=size.onblur=()=>extras?.classList.remove('sizing')
+
 // DOSBox handles keys on the whole page, which would block the arrow keys on a slider.
 for(const slider of document.querySelectorAll('input[type=range]'))slider.onkeydown=slider.onkeyup=e=>e.stopPropagation()
 $('#boot').onclick=()=>{

@@ -1,6 +1,6 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-main{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - var(--top) - var(--bottom));position:relative;width:100%;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--game:min(96vw,calc((100dvh - 150px)*1.6),860px);--bar:50px;--pad:clamp(118px,34vw,182px)}
+main{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);--available:calc(100dvh - var(--top) - var(--bottom));position:relative;width:100%;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--game:min(96vw,calc((100dvh - 150px)*1.6),860px);--bar:50px;--size:1;--pad:clamp(118px,34vw,182px)}
 main:fullscreen{background:#070907;display:flex;flex-direction:column;justify-content:center}
 #console{position:relative;isolation:isolate}
 canvas,img{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;image-rendering:pixelated;outline:none;touch-action:none}
@@ -44,11 +44,17 @@ nav #settings{color:#ffe0a4}
 label{display:flex;align-items:center;justify-content:center;font-size:13px;gap:12px;margin:8px 0}
 input{accent-color:#ffc571;width:46%}
 #more p{font-size:12px;margin:4px auto}
+/* --size comes from the Control size slider. Controls grow inwards from the screen edges. */
+#panel>div{scale:var(--size)}
+#pad{transform-origin:100% 100%}
+#actions{transform-origin:20% 100%}
+/* Let the controls show through while their size is being changed. */
+#more.sizing{opacity:.3}
 @media(orientation:landscape){
  main{--pad:clamp(116px,min(25vw,44dvh),210px)}
  main:not(.playing){display:flex;align-items:center;justify-content:center;--game:min(58vw,128dvh)}
  #launch{width:min(36vw,300px);margin:0 2vw}
 }
 @media(orientation:portrait){
- .playing{--game:min(100vw,calc((var(--available) - var(--bar) - var(--pad) - 20px)*1.6))}
+ .playing{--game:min(100vw,calc((var(--available) - var(--bar) - var(--pad)*var(--size) - 20px)*1.6))}
 }
