@@ -11,7 +11,7 @@ export const games = [
  ["vikings", "The Lost Vikings", "Puzzle", "Combine three Vikings’ abilities to get everyone to the exit.", "Enter starts · Ctrl switches Vikings · S interacts"],
  ["tyrian", "Tyrian", "Shooter", "Upgrade your ship and fight across all four episodes of Tyrian 2.1.", "Enter selects · Hold Space to fire · Enter changes weapon mode"],
  ["agent", "Secret Agent", "Platformer", "Infiltrate enemy bases and destroy the radar dishes across three missions.", "Choose 1–3 · Enter or N starts · Up enters a base"],
- ["dave", "Dangerous Dave in the Haunted Mansion", "Platformer", "Search eight floors of a monster-filled mansion for Dave’s brother.", "Space to start · Ctrl jumps · Alt fires"],
+ ["dave", "Dangerous Dave in the Haunted Mansion", "Platformer", "Search eight floors of a monster-filled mansion for Dave’s brother.", "Space starts and jumps · Alt fires"],
  ["manic", "Manic Miner", "Platformer", "Collect the flashing keys and reach each cavern’s portal before the air runs out.", "Enter accepts sound settings and starts · Space jumps"],
  ["zorro", "Zorro", "Platformer", "Track down Don Cortez across five regions. This edition omits the intro movies.", "Enter leaps · Ctrl uses the whip · Alt draws or strikes"]
 ].map(([id,name,genre,description,help])=>({id,name,genre,description,help}))

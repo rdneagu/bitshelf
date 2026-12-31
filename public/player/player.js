@@ -16,7 +16,7 @@ extras.insertAdjacentHTML('afterbegin',`<div class="row">${button('sound','Mute'
  setting('Control size','id="size" type="range" min="60" max="150" step="5"')+
  '<div class="toggles">'+setting('Joystick','id="joystick" type="checkbox"')+setting('Pad follows finger','id="follow" type="checkbox"')+'</div>'+
  setting('Control opacity','id="fade" type="range" min="20" max="100"')+'</div>')
-$('#keyboard').outerHTML=keyRow([[27,'Esc'],...Array.from({length:12},(_,i)=>[112+i,'F'+(i+1)])],'function')+
+$('#keyboard').outerHTML=keyRow([[27,'Esc'],[9,'Tab'],...Array.from({length:12},(_,i)=>[112+i,'F'+(i+1)])],'function')+
  ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(keys=>keyRow([...keys].map(k=>[k.charCodeAt(0),k]))).join('')+
  keyRow([[8,'Backspace'],[46,'Del'],[32,'Space'],[13,'Enter']])
 
