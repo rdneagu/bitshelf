@@ -9,7 +9,7 @@
 #more input{accent-color:#ffc571;width:46%}
 #more [type=checkbox]{width:22px;height:22px;margin:0}
 .toggles{display:flex;justify-content:center;gap:24px}
-/* Esc and F1 to F12: two rows on a narrow screen, one on a wide one. */
+/* Esc, Tab and F1 to F12: two rows on a narrow screen, one on a wide one. */
 .function{flex-wrap:wrap}
 .function button{flex:1 0 12%}
 @media(min-width:600px){.function button{flex:1 0 0}}

@@ -11,7 +11,7 @@ Each folder holds one DOS game. The matching `<id>.json` file holds its library 
 
 ## Shared and per-game buttons
 
-The player adds what every game has: Mute, Full screen, Hide, More, Restart, Done, the settings, and the keyboard (with Esc and F1 to F12) and arrows in place of `#keyboard` and `#pad`. To change one of these for all games, edit `../player/player.js`.
+The player adds what every game has: Mute, Full screen, Hide, More, Restart, Done, the settings, and the keyboard (with Esc, Tab and F1 to F12) and arrows in place of `#keyboard` and `#pad`. To change one of these for all games, edit `../player/player.js`.
 
 A page lists only what its own game needs: the action buttons, shortcuts to often used keys in the button bar, and help text or extra keys in `#more`. These send the JavaScript key code in `data-key`. The shared player always places Mute and Full screen under More.
 
